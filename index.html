@@ -3,183 +3,518 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CENG 311 — Lab311 Çalışma Sitesi</title>
+  <title>CENG 311 — Lab311 Detaylı Çalışma Merkezi</title>
   <style>
-    :root { --bg:#0e1117; --card:#161b22; --text:#e6edf3; --muted:#8b949e; --accent:#f97316; --border:#30363d; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
-    header { padding:24px; border-bottom:1px solid var(--border); background:#11161d; }
-    .wrap { max-width:1040px; margin:0 auto; padding:20px; }
-    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
-    .tab { background:var(--card); color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:8px; cursor:pointer; }
-    .tab.active { border-color:var(--accent); color:var(--accent); }
-    .panel { display:none; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
-    .panel.active { display:block; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
-    .box { background:#0e1117; border:1px solid var(--border); border-radius:10px; padding:14px; }
-    code, pre { font-family:ui-monospace,Consolas,monospace; }
-    pre { background:#0b0e14; padding:12px; border-radius:8px; overflow:auto; border:1px solid var(--border); }
-    input, select, button { background:#0e1117; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
-    button.primary { background:var(--accent); color:#0b0e14; border:none; font-weight:600; cursor:pointer; }
-    table { width:100%; border-collapse:collapse; font-size:14px; }
-    th, td { border-bottom:1px solid var(--border); padding:8px; text-align:left; }
-    .muted { color:var(--muted); font-size:14px; }
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --text: #e6edf7;
+      --muted: #93a2b8;
+      --accent: #f97316;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --border: #263248;
+      --code-bg: #070a10;
+    }
+    body.light {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 20px; }
+    .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 500; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #090d14; border-color: var(--accent); font-weight: 700; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
+    .tab { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; }
+    .tab.active { background: var(--surface-2); color: var(--text); border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    .card h2, .card h3 { margin-top: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .mini { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 14px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+    .badge.blue { background: color-mix(in srgb, var(--accent-2) 18%, transparent); color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 40%, transparent); }
+    .badge.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+    pre {
+      margin: 8px 0 0;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 13px;
+    }
+    code { font-family: ui-monospace, Consolas, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: 0.92em; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .progress-wrap { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0%; transition: width 0.25s; }
+    .copy-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .quiz-opt { display: block; width: 100%; text-align: left; margin-top: 8px; }
+    .quiz-opt.correct { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, var(--surface)); }
+    .quiz-opt.wrong { border-color: #ef4444; background: color-mix(in srgb, #ef4444 15%, var(--surface)); }
+    .bits { display: grid; grid-template-columns: 6fr 5fr 5fr 8fr 8fr; gap: 6px; margin: 12px 0; }
+    .bit-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; font-size: 13px; }
+    @media (max-width: 720px) { .bits { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
   <header>
-    <div class="wrap" style="padding:0">
-      <h1 style="margin:0 0 6px">CENG 311 — Lab311 Çalışma Merkezi</h1>
-      <div class="muted">Lab 01–09 • C & Pointers • MIPS Assembly • Verilog • Single-Cycle MIPS & <code>beqi</code></div>
+    <div class="wrap">
+      <div class="top-bar">
+        <div>
+          <h1>CENG 311 — Lab311 Detaylı Çalışma Merkezi</h1>
+          <div class="sub">Kapsamlı konu anlatımı • Drive PDF & kod haritası • MIPS/Syscall • Verilog • Single-Cycle & <code>beqi</code></div>
+        </div>
+        <div class="actions">
+          <input id="globalSearch" placeholder="Tüm notlarda ara (sp, sbrk, beqi, wire...)" style="min-width:240px" />
+          <button id="themeBtn" type="button">Açık/Koyu</button>
+          <button id="resetProgressBtn" type="button">İlerlemeyi Sıfırla</button>
+        </div>
+      </div>
+      <div class="tabs" id="tabBar">
+        <button class="tab active" data-tab="pdfs">1. PDF Rehberi & İlerleme</button>
+        <button class="tab" data-tab="c">2. Lab 01: C & Bellek</button>
+        <button class="tab" data-tab="mips">3. Lab 03–06: MIPS Assembly</button>
+        <button class="tab" data-tab="verilog">4. Lab 07–08: Verilog & CPU</button>
+        <button class="tab" data-tab="beqi">5. Lab 09: beqi & Sınav</button>
+        <button class="tab" data-tab="quiz">6. Etkileşimli Quiz</button>
+      </div>
     </div>
   </header>
+
   <main class="wrap">
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-tab="pdfs">Öncelikli PDF'ler</button>
-      <button class="tab" data-tab="c">Lab 01: C & Pointer</button>
-      <button class="tab" data-tab="mips">Lab 03–06: MIPS</button>
-      <button class="tab" data-tab="verilog">Lab 07–08: Verilog & CPU</button>
-      <button class="tab" data-tab="beqi">Lab 09: beqi İzleyici</button>
-      <button class="tab" data-tab="quiz">Mini Quiz</button>
-    </div>
+    <div id="searchResults" class="card" style="display:none"></div>
 
+    <!-- 1. PDF REHBERİ -->
     <section class="panel active" id="pdfs">
-      <h2>Okuma Önceliği (localStorage Kayıtlı)</h2>
-      <div id="pdfList" class="grid"></div>
+      <div class="card">
+        <div class="copy-row">
+          <div>
+            <h2>Öncelikli PDF Okuma Planı</h2>
+            <div class="sub" id="pdfStats">0 / 8 tamamlandı</div>
+          </div>
+          <span class="badge blue" id="pdfPct">0%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="pdfBar"></div></div>
+      </div>
+      <div class="grid" id="pdfGrid"></div>
     </section>
 
+    <!-- 2. LAB 01: C & POINTER -->
     <section class="panel" id="c">
-      <h2>Pointer Aritmetiği Hesaplayıcısı</h2>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-        <label>Baz Adres (hex): <input id="baseAddr" value="0x1000" /></label>
-        <label>Tip:
-          <select id="ptrType">
-            <option value="1">char (1B)</option>
-            <option value="4" selected>int (4B)</option>
-            <option value="8">double/64b ptr (8B)</option>
-          </select>
-        </label>
-        <label>Ofset: <input id="ptrOffset" type="number" value="3" style="width:80px" /></label>
-        <button class="primary" onclick="calcPtr()">Hesapla</button>
+      <div class="card">
+        <h2>Lab 01 — C Dili, Pointerlar ve Stack vs Heap</h2>
+        <p>C'de değişkenler bellek adresine sahip kutulardır. <code>&x</code> adres alırken, <code>*p</code> adresin gösterdiği değeri okur veya değiştirir. Pointer aritmetiğinde <code>p + k</code> işlemi <code>k * sizeof(*p)</code> bayt ileri gider.</p>
+        <div class="grid">
+          <div class="mini">
+            <span class="badge">Kritik Hata</span>
+            <h3>Dangling Pointer (<code>12-failedallocation.c</code>)</h3>
+            <p>Fonksiyon içindeki yerel dizi/değişken <strong>stack</strong>'tedir. Fonksiyon bitince bellek alanı geçersizleşir; başka bir çağrı (<code>stackDisruption</code>) üzerine yazınca bozuk değer okunur.</p>
+          </div>
+          <div class="mini">
+            <span class="badge ok">Doğru Yaklaşım</span>
+            <h3>Heap Tahsisi (<code>13-successfulallocation.c</code>)</h3>
+            <p><code>malloc</code> ile ayrılan alan <strong>heap</strong>'te kalır ve <code>free()</code> çağrılana kadar korunur. Dizi örnekleri (<code>14-dynamicarray.c</code>) için <code>malloc(n * sizeof(int))</code> kullanılır.</p>
+          </div>
+          <div class="mini">
+            <span class="badge blue">Çağrı Modeli</span>
+            <h3>Pass-by-Value vs Pass-by-Pointer</h3>
+            <p>C varsayılan olarak kopya iletir (<code>pass-by-value</code>). Çağrılan fonksiyonun çağıranın değişkenini değiştirmesi için adres (<code>int*</code>) gönderilir (<code>11-passbyreference.c</code>).</p>
+          </div>
+        </div>
       </div>
-      <div id="ptrOut" class="box"></div>
+
+      <div class="card">
+        <h3>Etkileşimli Pointer Aritmetiği Hesaplayıcısı</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+          <label>Baz Adres (hex)<br><input id="ptrBase" value="0x1000" /></label>
+          <label>Veri Tipi<br>
+            <select id="ptrSize">
+              <option value="1">char (1 byte)</option>
+              <option value="2">short (2 byte)</option>
+              <option value="4" selected>int / 32-bit ptr (4 byte)</option>
+              <option value="8">double / 64-bit ptr (8 byte)</option>
+            </select>
+          </label>
+          <label>Ofset (k)<br><input id="ptrK" type="number" value="3" style="width:90px" /></label>
+          <button class="primary" type="button" id="ptrCalcBtn">Hesapla</button>
+        </div>
+        <div class="mini" id="ptrResult" style="margin-top:12px"></div>
+      </div>
     </section>
 
+    <!-- 3. LAB 03-06: MIPS ASSEMBLY -->
     <section class="panel" id="mips">
-      <h2>Hızlı MIPS & Syscall Referansı</h2>
-      <input id="mipsFilter" placeholder="Ara: syscall, beq, sbrk, jal..." oninput="renderMips()" style="width:100%;margin-bottom:12px" />
-      <table><thead><tr><th>Konu</th><th>Kullanım</th><th>Not</th></tr></thead><tbody id="mipsBody"></tbody></table>
-    </section>
-
-    <section class="panel" id="verilog">
-      <h2>Single-Cycle MIPS Bileşenleri</h2>
-      <div class="grid" id="cpuGrid"></div>
-      <div id="cpuDetail" class="box" style="margin-top:12px">Bir bloğa tıklayarak detayını gör.</div>
-    </section>
-
-    <section class="panel" id="beqi">
-      <h2>Lab 09 — <code>beqi</code> Adım Adım İzleyici</h2>
-      <p class="muted">Opcode: <code>000110</code> (B-I-type). <code>$t0</code> başlangıçta 3, <code>$t3</code> = 3 olsun.</p>
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <button class="primary" onclick="stepBeqi()">Sonraki Adım</button>
-        <button onclick="resetBeqi()">Sıfırla</button>
+      <div class="card">
+        <h2>Lab 03–06 — MIPS Assembly, Syscall, Stack ve Recursion</h2>
+        <div class="grid">
+          <div class="mini">
+            <h3>Lab 03–04: Temeller & Akış</h3>
+            <p><code>.data</code> bölümünde <code>.word</code>, <code>.byte</code>, <code>.asciiz</code> tanımlanır. <code>beq</code>/<code>bne</code> PC-relative (<code>PC + 4 + (offset << 2)</code>), <code>j</code> ise pseudo-direct atlama yapar. Kaydırma (<code>sll</code>/<code>srl</code>) dizi indeksi ×4 hesabında kullanılır.</p>
+          </div>
+          <div class="mini">
+            <h3>Lab 05: Procedure & Stack Convention</h3>
+            <p><code>jal</code> dönüş adresini <code>$ra</code>'ya yazar. İç içe çağrılarda (<code>8_nested_calls.asm</code>, <code>9_calculate_grade.asm</code>) <code>$ra</code> ve korunan <code>$s0-$s7</code> registerları stack'te saklanmalıdır.</p>
+          </div>
+          <div class="mini">
+            <h3>Lab 06: Dinamik Bellek & Recursion</h3>
+            <p><code>syscall 9</code> (<code>sbrk</code>) C'deki <code>malloc</code> karşılığıdır; <code>$a0</code> bayt sayısı, <code>$v0</code> başlangıç adresidir. Özyinelemede (<code>recap_recursion.asm</code>) taban durum + stack geri açılımı kritik sınav konusudur.</p>
+          </div>
+        </div>
       </div>
-      <div id="beqiState" class="box"></div>
+
+      <div class="card">
+        <div class="copy-row">
+          <h3>MIPS Syscall & Buyruk Referansı</h3>
+          <input id="mipsSearch" placeholder="Filtrele: syscall, sbrk, jal, slt..." style="width:260px" />
+        </div>
+        <table style="margin-top:10px">
+          <thead><tr><th>Buyruk / Kod</th><th>İşlev</th><th>Girdi / Çıktı</th><th>Sınav Notu</th></tr></thead>
+          <tbody id="mipsTable"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="copy-row">
+          <h3>Stack Frame Şablonu (<code>9_calculate_grade.asm</code> Mantığı)</h3>
+          <button type="button" data-copy="stackCode">Kopyala</button>
+        </div>
+        <pre><code id="stackCode">subu $sp, $sp, 12     # 3 kelime yer aç (ra, s0, s1)
+sw   $ra, 8($sp)
+sw   $s0, 4($sp)
+sw   $s1, 0($sp)
+
+# ... gövde ve iç içe jal çağrıları ...
+
+lw   $s1, 0($sp)
+lw   $s0, 4($sp)
+lw   $ra, 8($sp)
+addu $sp, $sp, 12
+jr   $ra</code></pre>
+      </div>
     </section>
 
+    <!-- 4. LAB 07-08: VERILOG & SINGLE-CYCLE CPU -->
+    <section class="panel" id="verilog">
+      <div class="card">
+        <h2>Lab 07–08 — Verilog HDL & Single-Cycle MIPS Datapath</h2>
+        <p>Verilog büyük/küçük harfe duyarlıdır. Sürekli atamalar (<code>assign</code>) <code>wire</code> ile, sıralı/prosedürel bloklar (<code>always</code>) <code>reg</code> ile çalışır. Blokajlı (<code>=</code>) ve blokaj-olmayan (<code><=</code>) atama farkı testbench ve sentezde kritik sorudur.</p>
+        <div class="grid" id="cpuCards"></div>
+        <div class="mini" id="cpuInfo" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card">
+        <h3>Drive'daki Modül Haritası</h3>
+        <table>
+          <thead><tr><th>Klasör</th><th>Dosyalar</th><th>Rolü</th></tr></thead>
+          <tbody>
+            <tr><td><code>adder_substractor</code></td><td><code>full_adder_struct.v</code>, <code>full_adder_dataflow.v</code>, <code>add_sub_struct.v</code>, <code>add_sub_behavioural.v</code></td><td>Yapısal vs veri akışı toplayıcı/çıkarıcı</td></tr>
+            <tr><td><code>register_memory_structural_dataflow</code></td><td><code>sr_latch.v</code>, <code>d_ff_1bit.v</code>, <code>register_32bit.v</code>, <code>memory_write.v</code>, <code>testbench_memory_write.v</code></td><td>Temel saklama elemanları ve yazma doğrulaması</td></tr>
+            <tr><td><code>processor</code></td><td><code>processor.v</code>, <code>alu32.v</code>, <code>signext.v</code>, <code>shift.v</code>, <code>mult2_to_1_32.v</code>, <code>mult2_to_1_5.v</code></td><td>Tek çevrimli MIPS veri yolu birimleri</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. LAB 09: BEQI & SINAV -->
+    <section class="panel" id="beqi">
+      <div class="card">
+        <h2>Lab 09 — <code>beqi</code> (B-I-Type) Buyruğu & Sınav Alıştırması</h2>
+        <p><code>excercise_for_lab_exam.pdf</code> kapsamında <strong>Branch Equal Immediate (<code>beqi</code>)</strong> tanımlanır: <code>$rs</code> içeriğini 8-bit işaret genişletilmiş <code>immediate</code> ile karşılaştırır; eşitse hedefi <code>(PC + 4) + (sign_ext(offset[7:0]) << 2)</code> olarak hesaplar. <code>$rt</code> yok sayılır.</p>
+        <div class="bits">
+          <div class="bit-box"><strong>[31:26]</strong><br>opcode (6)<br><code>000110</code></div>
+          <div class="bit-box"><strong>[25:21]</strong><br>rs<br>5 bit</div>
+          <div class="bit-box"><strong>[20:16]</strong><br>rt<br>5 bit (yok sayılır)</div>
+          <div class="bit-box"><strong>[15:8]</strong><br>immediate<br>8 bit</div>
+          <div class="bit-box"><strong>[7:0]</strong><br>address/offset<br>8 bit</div>
+        </div>
+        <div class="actions" style="margin-top:12px">
+          <button class="primary" type="button" id="beqiNext">Sonraki Çevrim</button>
+          <button type="button" id="beqiPrev">Önceki</button>
+          <button type="button" id="beqiReset">Sıfırla</button>
+        </div>
+        <div class="mini" id="beqiBox" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <h3>Kontrol Sinyalleri Kontrol Listesi</h3>
+        <table>
+          <thead><tr><th>Sinyal</th><th>R-Type</th><th>lw</th><th>sw</th><th>beq</th><th><code>beqi</code> (yeni)</th></tr></thead>
+          <tbody>
+            <tr><td><code>RegDst</code></td><td>1</td><td>0</td><td>X</td><td>X</td><td>X (yazma yok)</td></tr>
+            <tr><td><code>ALUSrc</code></td><td>0</td><td>1</td><td>1</td><td>0</td><td>1 (imm ile karşılaştırma)</td></tr>
+            <tr><td><code>Branch</code></td><td>0</td><td>0</td><td>0</td><td>1</td><td>1 (Zero bayrağına bağlı)</td></tr>
+            <tr><td><code>MemWrite</code></td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+            <tr><td><code>RegWrite</code></td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. QUIZ -->
     <section class="panel" id="quiz">
-      <h2>Kendini Test Et</h2>
-      <div id="quizBox"></div>
+      <div class="card">
+        <div class="copy-row">
+          <h2>Sınav Öncesi Etkileşimli Quiz</h2>
+          <span class="badge ok" id="quizScore">Skor: 0 / 5</span>
+        </div>
+        <div id="quizContainer" style="margin-top:12px"></div>
+      </div>
     </section>
   </main>
 
   <script>
-    document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab,.panel').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(btn.dataset.tab).classList.add('active');
-    }));
+    const STORAGE_KEY = 'ceng311_lab311_v2';
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    state.pdfs = state.pdfs || {};
+    state.quiz = state.quiz || {};
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
-    const pdfs = [
-      ['excercise_for_lab_exam.pdf', 'Lab 09 — beqi buyruğu ve beklenen trace'],
-      ['MIPS_Green_Sheet.pdf', 'Lab 03 — Format, opcode/funct ve syscall'],
-      ['mips_lite_processor_lab8_9.pdf', 'Lab 08–09 — Single-cycle datapath'],
-      ['verilog_hdl_and_modelsim_introduction.pdf', 'Lab 07 — wire/reg ve operatörler'],
-      ['Instructions 3.pdf', 'Lab 05 — jal/jr ve $sp stack kullanımı'],
-      ['Instructions 4.pdf', 'Lab 06 — sbrk dinamik bellek ve recursion']
-    ];
-    const saved = JSON.parse(localStorage.getItem('lab311_pdfs') || '{}');
-    function renderPdfs() {
-      const el = document.getElementById('pdfList');
-      el.innerHTML = pdfs.map(([name, desc], i) => `
-        <label class="box" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
-          <input type="checkbox" ${saved[i] ? 'checked' : ''} onchange="togglePdf(${i})" />
-          <div><strong>${name}</strong><div class="muted">${desc}</div></div>
-        </label>`).join('');
+    // Tema
+    if (state.theme === 'light') document.body.classList.add('light');
+    document.getElementById('themeBtn').onclick = () => {
+      document.body.classList.toggle('light');
+      state.theme = document.body.classList.contains('light') ? 'light' : 'dark';
+      save();
+    };
+
+    // Sekmeler (varsayılan her zaman 1. sekme)
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.panel');
+    function openTab(id) {
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+      panels.forEach(p => p.classList.toggle('active', p.id === id));
     }
-    function togglePdf(i) { saved[i] = !saved[i]; localStorage.setItem('lab311_pdfs', JSON.stringify(saved)); }
+    tabs.forEach(t => t.onclick = () => openTab(t.dataset.tab));
+
+    // PDF Listesi
+    const pdfItems = [
+      ['excercise_for_lab_exam.pdf', 'Lab 09', 'beqi (opcode 6) B-I-type formatı, hedef adres hesabı ve beklenen PC trace.'],
+      ['MIPS_Green_Sheet.pdf', 'Lab 03', 'R/I/J formatları, opcode/funct hex değerleri, register çağrı kuralları.'],
+      ['MIPS_Instruction_Set.pdf', 'Lab 03', 'Aritmetik, mantık, branch/jump ve syscall (1,4,5,8,9,10,11,12) tablosu.'],
+      ['mips_lite_processor_lab8_9.pdf', 'Lab 08–09', 'PC, Instruction Memory, ALU, Data Memory, Register File ve kontrol sinyalleri.'],
+      ['verilog_hdl_and_modelsim_introduction.pdf', 'Lab 07', 'Syntax, wire/reg farkı, vektör/bit-select, blokajlı ve blokaj-olmayan atamalar.'],
+      ['Instructions 3.pdf', 'Lab 05', 'jal/jr prosedür çağrıları, iç içe çağrılarda $sp ile $ra ve $s* koruma.'],
+      ['Instructions 4.pdf', 'Lab 06', 'sbrk (syscall 9) ile dinamik dizi tahsisi ve özyinelemeli (recursion) şablonlar.'],
+      ['lab01-pointers.pdf', 'Lab 01', 'Pointer aritmetiği, pass-by-pointer, stack/heap ve malloc/free yaşam döngüsü.']
+    ];
+    function renderPdfs() {
+      const grid = document.getElementById('pdfGrid');
+      grid.innerHTML = pdfItems.map(([name, lab, desc], i) => `
+        <div class="card" style="margin:0">
+          <div class="copy-row">
+            <span class="badge">${lab}</span>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" ${state.pdfs[i] ? 'checked' : ''} data-pdf="${i}" />
+              <span>Okundu</span>
+            </label>
+          </div>
+          <h3 style="margin:10px 0 6px">${name}</h3>
+          <div class="sub">${desc}</div>
+        </div>`).join('');
+      grid.querySelectorAll('input[data-pdf]').forEach(cb => {
+        cb.onchange = () => { state.pdfs[cb.dataset.pdf] = cb.checked; save(); updatePdfStats(); };
+      });
+      updatePdfStats();
+    }
+    function updatePdfStats() {
+      const done = Object.values(state.pdfs).filter(Boolean).length;
+      const pct = Math.round((done / pdfItems.length) * 100);
+      document.getElementById('pdfStats').textContent = `${done} / ${pdfItems.length} PDF tamamlandı`;
+      document.getElementById('pdfPct').textContent = `${pct}%`;
+      document.getElementById('pdfBar').style.width = `${pct}%`;
+    }
     renderPdfs();
 
+    // Pointer Hesaplayıcı
     function calcPtr() {
-      const base = parseInt(document.getElementById('baseAddr').value, 16);
-      const size = Number(document.getElementById('ptrType').value);
-      const off = Number(document.getElementById('ptrOffset').value);
-      if (Number.isNaN(base)) return;
-      const target = base + off * size;
-      document.getElementById('ptrOut').innerHTML =
-        `ptr + ${off} = <strong>0x${target.toString(16).toUpperCase()}</strong> (+${off * size} byte)`;
+      const raw = document.getElementById('ptrBase').value.trim();
+      const base = Number.parseInt(raw, 16);
+      const size = Number(document.getElementById('ptrSize').value);
+      const k = Number(document.getElementById('ptrK').value) || 0;
+      const out = document.getElementById('ptrResult');
+      if (Number.isNaN(base)) { out.textContent = 'Geçerli bir hex adres gir (ör. 0x1000).'; return; }
+      const addr = base + k * size;
+      out.innerHTML = `Baz: <code>0x${base.toString(16).toUpperCase()}</code> | Adım: <code>${size}B</code> | Toplam fark: <code>+${k * size}B</code> → Hedef Adres: <strong><code>0x${addr.toString(16).toUpperCase()}</code></strong>`;
     }
+    document.getElementById('ptrCalcBtn').onclick = calcPtr;
     calcPtr();
 
+    // MIPS Tablosu
     const mipsRows = [
-      ['syscall 1', 'print_int', '$a0 = tamsayı'],
-      ['syscall 4', 'print_string', '$a0 = adres'],
-      ['syscall 5', 'read_int', 'Sonuç $v0'],
-      ['syscall 9', 'sbrk', '$a0 = byte, adres $v0'],
-      ['syscall 10', 'exit', 'Programı sonlandırır'],
-      ['jal / jr $ra', 'Procedure call', 'İç içe çağrıda $ra ve $s* stackte saklanır']
+      ['syscall 1', 'print_int', '$v0=1, $a0=int', 'Ekrana tamsayı basar'],
+      ['syscall 4', 'print_string', '$v0=4, $a0=adres', 'Null-terminated metin basar'],
+      ['syscall 5', 'read_int', '$v0=5 → $v0=int', 'Kullanıcıdan tamsayı okur'],
+      ['syscall 9', 'sbrk', '$v0=9, $a0=byte → $v0=ptr', 'Heap üzerinde dinamik alan ayırır'],
+      ['syscall 10', 'exit', '$v0=10', 'SPIM programını sonlandırır'],
+      ['syscall 11 / 12', 'print_char / read_char', '$a0=char / $v0=char', 'Tek karakter giriş/çıkışı'],
+      ['beq / bne', 'Koşullu dallanma', 'rs, rt, label', 'PC+4 + (sign_ext(imm)<<2)'],
+      ['slt / slti', 'Küçüktür karşılaştırma', 'rd, rs, rt', 'Doğruysa 1, değilse 0'],
+      ['jal / jr $ra', 'Alt yordam çağrısı', '$ra ← PC+4', 'İç içe çağrıda stack zorunlu']
     ];
     function renderMips() {
-      const q = document.getElementById('mipsFilter').value.toLowerCase();
-      document.getElementById('mipsBody').innerHTML = mipsRows
-        .filter(r => r.join(' ').toLowerCase().includes(q))
-        .map(r => `<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+      const q = document.getElementById('mipsSearch').value.trim().toLowerCase();
+      document.getElementById('mipsTable').innerHTML = mipsRows
+        .filter(r => !q || r.join(' ').toLowerCase().includes(q))
+        .map(r => `<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('');
     }
+    document.getElementById('mipsSearch').oninput = renderMips;
     renderMips();
 
-    const cpuBlocks = [
-      ['PC', 'Her çevrimde dallanma yoksa PC + 4 güncellenir.'],
-      ['Instruction Memory', '32-bit buyruğu okur.'],
-      ['Register File', '32 adet 32-bit register; rs/rt okuma, RegWrite ile yazma.'],
-      ['ALU & Control', 'Aritmetik/mantık işlemi ve Zero bayrağı.'],
-      ['Data Memory', 'lw/sw için MemRead ve MemWrite sinyalleri.']
-    ];
-    document.getElementById('cpuGrid').innerHTML = cpuBlocks.map(([n, d]) =>
-      `<button class="box" style="text-align:left;cursor:pointer" onclick="document.getElementById('cpuDetail').textContent='${n}: ${d}'"><strong>${n}</strong></button>`
-    ).join('');
+    // Kopyala butonları
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.onclick = async () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        await navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = 'Kopyalandı';
+        setTimeout(() => btn.textContent = old, 1200);
+      };
+    });
 
-    const trace = [
-      [0, 3, 'PC=0: add $t0,$t0,$t3 -> $t0=3'],
-      [4, 3, 'PC=4: beqi $t0,6,START -> 3!=6, dallanmaz'],
-      [8, 6, 'PC=8: add $t0,$t0,$t3 -> $t0=6'],
-      [12, 6, 'PC=12: beqi $t0,6,START -> 6==6, PC=START (0)']
+    // CPU Blokları
+    const cpuData = [
+      ['PC (32-bit)', 'Her çevrimde dallanma yoksa PC + 4 güncellenir; dallanmada hedef adres yazılır.'],
+      ['Instruction Memory', '2D register dizisi gibi modellenir; PC adresine karşılık 32-bit buyruğu verir.'],
+      ['Register File', '32 adet 32-bit register. rs/rt eşzamanlı okunur; RegWrite=1 ise yazma yapılır.'],
+      ['ALU & ALU Control', 'ALUOp ve funct/opcode sinyallerine göre toplama, çıkarma, mantık ve Zero bayrağı üretir.'],
+      ['Data Memory', 'lw için MemRead, sw için MemWrite aktif olur; adres ALU çıkışından gelir.'],
+      ['Sign-Extend & Shift', '16-bit immediate değerini 32-bite genişletir; branch ofsetini << 2 ile bayt adresine çevirir.']
     ];
-    let stepIdx = 0;
+    const cpuCards = document.getElementById('cpuCards');
+    const cpuInfo = document.getElementById('cpuInfo');
+    cpuCards.innerHTML = cpuData.map(([title, desc], i) =>
+      `<button class="mini" style="text-align:left" data-cpu="${i}"><strong>${title}</strong><div class="sub">Detay için tıkla</div></button>`
+    ).join('');
+    cpuCards.querySelectorAll('[data-cpu]').forEach(b => {
+      b.onclick = () => {
+        const [title, desc] = cpuData[b.dataset.cpu];
+        cpuInfo.innerHTML = `<strong>${title}:</strong> ${desc}`;
+      };
+    });
+    cpuInfo.innerHTML = `<strong>${cpuData[0][0]}:</strong> ${cpuData[0][1]}`;
+
+    // beqi İzleyici
+    const trace = [
+      { pc: 0, t0: 3, note: 'add $t0, $t0, $t3 → $t0=3. Sıradaki buyruk PC=4.' },
+      { pc: 4, t0: 3, note: 'beqi $t0, 6, START → 3 != 6 olduğu için dallanma yok; PC=8.' },
+      { pc: 8, t0: 6, note: 'add $t0, $t0, $t3 → $t0=6. Sıradaki buyruk PC=12.' },
+      { pc: 12, t0: 6, note: 'beqi $t0, 6, START → 6 == 6! (PC+4)+(offset<<2) ile START (0) adresine dönülür.' }
+    ];
+    let bIdx = 0;
     function renderBeqi() {
-      const [pc, t0, msg] = trace[stepIdx];
-      document.getElementById('beqiState').innerHTML = `<strong>PC=${pc}</strong> | <code>$t0=${t0}</code><br/>${msg}`;
+      const s = trace[bIdx];
+      document.getElementById('beqiBox').innerHTML =
+        `<div><strong>Adım ${bIdx + 1}/${trace.length}</strong> • <code>PC = ${s.pc}</code> • <code>$t0 = ${s.t0}</code></div><div style="margin-top:6px">${s.note}</div>`;
     }
-    function stepBeqi() { stepIdx = (stepIdx + 1) % trace.length; renderBeqi(); }
-    function resetBeqi() { stepIdx = 0; renderBeqi(); }
+    document.getElementById('beqiNext').onclick = () => { bIdx = (bIdx + 1) % trace.length; renderBeqi(); };
+    document.getElementById('beqiPrev').onclick = () => { bIdx = (bIdx - 1 + trace.length) % trace.length; renderBeqi(); };
+    document.getElementById('beqiReset').onclick = () => { bIdx = 0; renderBeqi(); };
     renderBeqi();
 
-    const qs = [
-      ['Nested call öncesi $ra neden stackte saklanır?', 'İçteki jal $ra değerini ezer', 0],
-      ['beqi buyruğunda hedef adres nasıl hesaplanır?', '(PC + 4) + (sign_ext(offset) << 2)', 0]
+    // Quiz
+    const questions = [
+      ['Fonksiyon içindeki yerel dizinin adresini döndürmek neden hatalıdır?', ['Stack çerçevesi fonksiyondan çıkınca geçersizleşir', 'Return değeri 32-bit olamaz', 'malloc zorunludur'], 0],
+      ['İç içe jal çağrısında $ra neden stackte saklanır?', ['İç çağrı $ra değerinin üzerine yazar', 'ALU Zero bayrağını sıfırlar', 'Syscall 10 gerektirir'], 0],
+      ['SPIM dinamik bellek ayırma (sbrk) servis kodu nedir?', ['4', '9', '10'], 1],
+      ['Verilog sürekli atama (assign) hangi tip ile kullanılır?', ['wire', 'reg', 'parameter'], 0],
+      ['beqi (opcode 000110) hangi alanı yok sayar?', ['$rs', '$rt', 'PC'], 1]
     ];
-    document.getElementById('quizBox').innerHTML = qs.map(([q, a], i) =>
-      `<div class="box" style="margin-bottom:10px"><strong>${i+1}. ${q}</strong><div class="muted" style="margin-top:6px">Cevap: ${a}</div></div>`
-    ).join('');
+    function renderQuiz() {
+      const box = document.getElementById('quizContainer');
+      box.innerHTML = questions.map(([q, opts, ans], qi) => `
+        <div class="mini" style="margin-bottom:12px">
+          <strong>${qi + 1}. ${q}</strong>
+          ${opts.map((o, oi) => {
+            const picked = state.quiz[qi];
+            let cls = 'quiz-opt';
+            if (picked !== undefined) {
+              if (oi === ans) cls += ' correct';
+              else if (oi === picked) cls += ' wrong';
+            }
+            return `<button class="${cls}" data-q="${qi}" data-o="${oi}">${o}</button>`;
+          }).join('')}
+        </div>`).join('');
+      box.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.onclick = () => {
+          state.quiz[btn.dataset.q] = Number(btn.dataset.o);
+          save();
+          renderQuiz();
+        };
+      });
+      let score = 0;
+      questions.forEach(([, , ans], i) => { if (state.quiz[i] === ans) score++; });
+      document.getElementById('quizScore').textContent = `Skor: ${score} / ${questions.length}`;
+    }
+    renderQuiz();
+
+    // Global Arama
+    const gSearch = document.getElementById('globalSearch');
+    const sBox = document.getElementById('searchResults');
+    const corpus = [
+      ...pdfItems.map(([n, l, d]) => ({ tab: 'pdfs', title: `${l} • ${n}`, text: d })),
+      ...mipsRows.map(([c, f, io, n]) => ({ tab: 'mips', title: `MIPS • ${c}`, text: `${f} ${io} ${n}` })),
+      ...cpuData.map(([t, d]) => ({ tab: 'verilog', title: `CPU • ${t}`, text: d })),
+      ...trace.map(t => ({ tab: 'beqi', title: `beqi • PC=${t.pc}`, text: t.note }))
+    ];
+    gSearch.oninput = () => {
+      const q = gSearch.value.trim().toLowerCase();
+      if (!q) { sBox.style.display = 'none'; return; }
+      const hits = corpus.filter(x => (x.title + ' ' + x.text).toLowerCase().includes(q));
+      sBox.style.display = 'block';
+      sBox.innerHTML = `<h3>Arama Sonuçları (${hits.length})</h3>` + (hits.length
+        ? hits.slice(0, 8).map(h => `<div class="mini" style="margin-bottom:8px;cursor:pointer" data-jump="${h.tab}"><strong>${h.title}</strong><div class="sub">${h.text}</div></div>`).join('')
+        : '<div class="sub">Eşleşme bulunamadı.</div>');
+      sBox.querySelectorAll('[data-jump]').forEach(el => {
+        el.onclick = () => { openTab(el.dataset.jump); sBox.style.display = 'none'; };
+      });
+    };
+
+    // Sıfırla
+    document.getElementById('resetProgressBtn').onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    };
   </script>
 </body>
 </html>
