@@ -1,13 +1,185 @@
-Set-Location "$HOME\Downloads\lab311revise"
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CENG 311 — Lab311 Çalışma Sitesi</title>
+  <style>
+    :root { --bg:#0e1117; --card:#161b22; --text:#e6edf3; --muted:#8b949e; --accent:#f97316; --border:#30363d; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { padding:24px; border-bottom:1px solid var(--border); background:#11161d; }
+    .wrap { max-width:1040px; margin:0 auto; padding:20px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+    .tab { background:var(--card); color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:8px; cursor:pointer; }
+    .tab.active { border-color:var(--accent); color:var(--accent); }
+    .panel { display:none; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+    .panel.active { display:block; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .box { background:#0e1117; border:1px solid var(--border); border-radius:10px; padding:14px; }
+    code, pre { font-family:ui-monospace,Consolas,monospace; }
+    pre { background:#0b0e14; padding:12px; border-radius:8px; overflow:auto; border:1px solid var(--border); }
+    input, select, button { background:#0e1117; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+    button.primary { background:var(--accent); color:#0b0e14; border:none; font-weight:600; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { border-bottom:1px solid var(--border); padding:8px; text-align:left; }
+    .muted { color:var(--muted); font-size:14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="padding:0">
+      <h1 style="margin:0 0 6px">CENG 311 — Lab311 Çalışma Merkezi</h1>
+      <div class="muted">Lab 01–09 • C & Pointers • MIPS Assembly • Verilog • Single-Cycle MIPS & <code>beqi</code></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="pdfs">Öncelikli PDF'ler</button>
+      <button class="tab" data-tab="c">Lab 01: C & Pointer</button>
+      <button class="tab" data-tab="mips">Lab 03–06: MIPS</button>
+      <button class="tab" data-tab="verilog">Lab 07–08: Verilog & CPU</button>
+      <button class="tab" data-tab="beqi">Lab 09: beqi İzleyici</button>
+      <button class="tab" data-tab="quiz">Mini Quiz</button>
+    </div>
 
-# Panodaki HTML kodunu UTF-8 (BOM'suz) olarak index.html ve 404.html'e yaz
-$html = Get-Clipboard -Raw
-[System.IO.File]::WriteAllText((Join-Path (Get-Location) "index.html"), $html, (New-Object System.Text.UTF8Encoding($false)))
-Copy-Item ".\index.html" ".\404.html" -Force
+    <section class="panel active" id="pdfs">
+      <h2>Okuma Önceliği (localStorage Kayıtlı)</h2>
+      <div id="pdfList" class="grid"></div>
+    </section>
 
-# Git durumunu kontrol et ve gönder
-git status
-git add .
-git commit -m "feat: add CENG 311 Lab311 study site"
-git remote add origin https://github.com/Future707/lab311revise.git 2>$null
-git push -u origin main
+    <section class="panel" id="c">
+      <h2>Pointer Aritmetiği Hesaplayıcısı</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <label>Baz Adres (hex): <input id="baseAddr" value="0x1000" /></label>
+        <label>Tip:
+          <select id="ptrType">
+            <option value="1">char (1B)</option>
+            <option value="4" selected>int (4B)</option>
+            <option value="8">double/64b ptr (8B)</option>
+          </select>
+        </label>
+        <label>Ofset: <input id="ptrOffset" type="number" value="3" style="width:80px" /></label>
+        <button class="primary" onclick="calcPtr()">Hesapla</button>
+      </div>
+      <div id="ptrOut" class="box"></div>
+    </section>
+
+    <section class="panel" id="mips">
+      <h2>Hızlı MIPS & Syscall Referansı</h2>
+      <input id="mipsFilter" placeholder="Ara: syscall, beq, sbrk, jal..." oninput="renderMips()" style="width:100%;margin-bottom:12px" />
+      <table><thead><tr><th>Konu</th><th>Kullanım</th><th>Not</th></tr></thead><tbody id="mipsBody"></tbody></table>
+    </section>
+
+    <section class="panel" id="verilog">
+      <h2>Single-Cycle MIPS Bileşenleri</h2>
+      <div class="grid" id="cpuGrid"></div>
+      <div id="cpuDetail" class="box" style="margin-top:12px">Bir bloğa tıklayarak detayını gör.</div>
+    </section>
+
+    <section class="panel" id="beqi">
+      <h2>Lab 09 — <code>beqi</code> Adım Adım İzleyici</h2>
+      <p class="muted">Opcode: <code>000110</code> (B-I-type). <code>$t0</code> başlangıçta 3, <code>$t3</code> = 3 olsun.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="primary" onclick="stepBeqi()">Sonraki Adım</button>
+        <button onclick="resetBeqi()">Sıfırla</button>
+      </div>
+      <div id="beqiState" class="box"></div>
+    </section>
+
+    <section class="panel" id="quiz">
+      <h2>Kendini Test Et</h2>
+      <div id="quizBox"></div>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab,.panel').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    }));
+
+    const pdfs = [
+      ['excercise_for_lab_exam.pdf', 'Lab 09 — beqi buyruğu ve beklenen trace'],
+      ['MIPS_Green_Sheet.pdf', 'Lab 03 — Format, opcode/funct ve syscall'],
+      ['mips_lite_processor_lab8_9.pdf', 'Lab 08–09 — Single-cycle datapath'],
+      ['verilog_hdl_and_modelsim_introduction.pdf', 'Lab 07 — wire/reg ve operatörler'],
+      ['Instructions 3.pdf', 'Lab 05 — jal/jr ve $sp stack kullanımı'],
+      ['Instructions 4.pdf', 'Lab 06 — sbrk dinamik bellek ve recursion']
+    ];
+    const saved = JSON.parse(localStorage.getItem('lab311_pdfs') || '{}');
+    function renderPdfs() {
+      const el = document.getElementById('pdfList');
+      el.innerHTML = pdfs.map(([name, desc], i) => `
+        <label class="box" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
+          <input type="checkbox" ${saved[i] ? 'checked' : ''} onchange="togglePdf(${i})" />
+          <div><strong>${name}</strong><div class="muted">${desc}</div></div>
+        </label>`).join('');
+    }
+    function togglePdf(i) { saved[i] = !saved[i]; localStorage.setItem('lab311_pdfs', JSON.stringify(saved)); }
+    renderPdfs();
+
+    function calcPtr() {
+      const base = parseInt(document.getElementById('baseAddr').value, 16);
+      const size = Number(document.getElementById('ptrType').value);
+      const off = Number(document.getElementById('ptrOffset').value);
+      if (Number.isNaN(base)) return;
+      const target = base + off * size;
+      document.getElementById('ptrOut').innerHTML =
+        `ptr + ${off} = <strong>0x${target.toString(16).toUpperCase()}</strong> (+${off * size} byte)`;
+    }
+    calcPtr();
+
+    const mipsRows = [
+      ['syscall 1', 'print_int', '$a0 = tamsayı'],
+      ['syscall 4', 'print_string', '$a0 = adres'],
+      ['syscall 5', 'read_int', 'Sonuç $v0'],
+      ['syscall 9', 'sbrk', '$a0 = byte, adres $v0'],
+      ['syscall 10', 'exit', 'Programı sonlandırır'],
+      ['jal / jr $ra', 'Procedure call', 'İç içe çağrıda $ra ve $s* stackte saklanır']
+    ];
+    function renderMips() {
+      const q = document.getElementById('mipsFilter').value.toLowerCase();
+      document.getElementById('mipsBody').innerHTML = mipsRows
+        .filter(r => r.join(' ').toLowerCase().includes(q))
+        .map(r => `<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+    }
+    renderMips();
+
+    const cpuBlocks = [
+      ['PC', 'Her çevrimde dallanma yoksa PC + 4 güncellenir.'],
+      ['Instruction Memory', '32-bit buyruğu okur.'],
+      ['Register File', '32 adet 32-bit register; rs/rt okuma, RegWrite ile yazma.'],
+      ['ALU & Control', 'Aritmetik/mantık işlemi ve Zero bayrağı.'],
+      ['Data Memory', 'lw/sw için MemRead ve MemWrite sinyalleri.']
+    ];
+    document.getElementById('cpuGrid').innerHTML = cpuBlocks.map(([n, d]) =>
+      `<button class="box" style="text-align:left;cursor:pointer" onclick="document.getElementById('cpuDetail').textContent='${n}: ${d}'"><strong>${n}</strong></button>`
+    ).join('');
+
+    const trace = [
+      [0, 3, 'PC=0: add $t0,$t0,$t3 -> $t0=3'],
+      [4, 3, 'PC=4: beqi $t0,6,START -> 3!=6, dallanmaz'],
+      [8, 6, 'PC=8: add $t0,$t0,$t3 -> $t0=6'],
+      [12, 6, 'PC=12: beqi $t0,6,START -> 6==6, PC=START (0)']
+    ];
+    let stepIdx = 0;
+    function renderBeqi() {
+      const [pc, t0, msg] = trace[stepIdx];
+      document.getElementById('beqiState').innerHTML = `<strong>PC=${pc}</strong> | <code>$t0=${t0}</code><br/>${msg}`;
+    }
+    function stepBeqi() { stepIdx = (stepIdx + 1) % trace.length; renderBeqi(); }
+    function resetBeqi() { stepIdx = 0; renderBeqi(); }
+    renderBeqi();
+
+    const qs = [
+      ['Nested call öncesi $ra neden stackte saklanır?', 'İçteki jal $ra değerini ezer', 0],
+      ['beqi buyruğunda hedef adres nasıl hesaplanır?', '(PC + 4) + (sign_ext(offset) << 2)', 0]
+    ];
+    document.getElementById('quizBox').innerHTML = qs.map(([q, a], i) =>
+      `<div class="box" style="margin-bottom:10px"><strong>${i+1}. ${q}</strong><div class="muted" style="margin-top:6px">Cevap: ${a}</div></div>`
+    ).join('');
+  </script>
+</body>
+</html>
