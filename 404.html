@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CENG 311 — Lab311 Detaylı Çalışma Merkezi</title>
+  <title>CENG 311 — Lab311 Ders Sayfası</title>
   <style>
     :root {
       --bg: #0b0f17;
       --surface: #121826;
-      --surface-2: #182133;
+      --surface-2: #182235;
       --text: #e6edf7;
       --muted: #93a2b8;
       --accent: #f97316;
       --accent-2: #38bdf8;
-      --ok: #22c55e;
       --border: #263248;
       --code-bg: #070a10;
     }
@@ -27,494 +26,341 @@
       --code-bg: #0f172a;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.7;
     }
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       backdrop-filter: blur(10px);
-      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
       border-bottom: 1px solid var(--border);
     }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 20px; }
-    .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-    h1 { margin: 0; font-size: 22px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 16px 22px; }
+    .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    h1 { margin: 0; font-size: 21px; }
     .sub { color: var(--muted); font-size: 13px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input, select, button {
+    input, button {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 8px 12px;
       font-size: 14px;
+      cursor: pointer;
     }
-    button { cursor: pointer; font-weight: 500; }
     button:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #090d14; border-color: var(--accent); font-weight: 700; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
-    .tab { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; }
-    .tab.active { background: var(--surface-2); color: var(--text); border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-    .card h2, .card h3 { margin-top: 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    .mini { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 14px; }
-    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
-    .badge.blue { background: color-mix(in srgb, var(--accent-2) 18%, transparent); color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 40%, transparent); }
-    .badge.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+      padding-top: 22px;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: static !important; }
+    }
+    aside {
+      position: sticky;
+      top: 86px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    aside a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    aside a:hover, aside a.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-left: 3px solid var(--accent);
+    }
+    section.lecture {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 22px;
+      scroll-margin-top: 90px;
+    }
+    section.lecture h2 { margin: 0 0 8px; font-size: 22px; }
+    section.lecture h3 { margin: 22px 0 8px; font-size: 17px; color: var(--accent-2); }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .callout.warn { border-left-color: #ef4444; }
+    .callout.info { border-left-color: var(--accent-2); }
     pre {
-      margin: 8px 0 0;
+      margin: 10px 0 14px;
       background: var(--code-bg);
       color: #e2e8f0;
-      padding: 14px;
-      border-radius: 10px;
+      padding: 15px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       overflow-x: auto;
       font-family: ui-monospace, Consolas, monospace;
       font-size: 13px;
     }
-    code { font-family: ui-monospace, Consolas, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: 0.92em; }
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.92em;
+    }
     pre code { background: none; padding: 0; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .progress-wrap { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0%; transition: width 0.25s; }
-    .copy-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .quiz-opt { display: block; width: 100%; text-align: left; margin-top: 8px; }
-    .quiz-opt.correct { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, var(--surface)); }
-    .quiz-opt.wrong { border-color: #ef4444; background: color-mix(in srgb, #ef4444 15%, var(--surface)); }
-    .bits { display: grid; grid-template-columns: 6fr 5fr 5fr 8fr 8fr; gap: 6px; margin: 12px 0; }
-    .bit-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; font-size: 13px; }
-    @media (max-width: 720px) { .bits { grid-template-columns: 1fr 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .diagram {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .node {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .hidden-lec { display: none; }
+    .copy-btn { float: right; font-size: 12px; padding: 4px 10px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="wrap">
-      <div class="top-bar">
-        <div>
-          <h1>CENG 311 — Lab311 Detaylı Çalışma Merkezi</h1>
-          <div class="sub">Kapsamlı konu anlatımı • Drive PDF & kod haritası • MIPS/Syscall • Verilog • Single-Cycle & <code>beqi</code></div>
-        </div>
-        <div class="actions">
-          <input id="globalSearch" placeholder="Tüm notlarda ara (sp, sbrk, beqi, wire...)" style="min-width:240px" />
-          <button id="themeBtn" type="button">Açık/Koyu</button>
-          <button id="resetProgressBtn" type="button">İlerlemeyi Sıfırla</button>
-        </div>
+    <div class="wrap top">
+      <div>
+        <h1>CENG 311 — Lab311 Detaylı Ders Sayfası</h1>
+        <div class="sub">Uygulamalı müfredat anlatımı: C bellek modeli, MIPS ABI/stack/recursion, Verilog HDL, Single-Cycle Datapath ve <code>beqi</code></div>
       </div>
-      <div class="tabs" id="tabBar">
-        <button class="tab active" data-tab="pdfs">1. PDF Rehberi & İlerleme</button>
-        <button class="tab" data-tab="c">2. Lab 01: C & Bellek</button>
-        <button class="tab" data-tab="mips">3. Lab 03–06: MIPS Assembly</button>
-        <button class="tab" data-tab="verilog">4. Lab 07–08: Verilog & CPU</button>
-        <button class="tab" data-tab="beqi">5. Lab 09: beqi & Sınav</button>
-        <button class="tab" data-tab="quiz">6. Etkileşimli Quiz</button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="lecSearch" placeholder="Konu veya kod ara..." style="width:220px" />
+        <button id="themeBtn" type="button">Açık/Koyu</button>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <div id="searchResults" class="card" style="display:none"></div>
+  <div class="wrap layout">
+    <aside id="toc">
+      <div class="sub" style="margin-bottom:8px;font-weight:700">İçindekiler</div>
+      <a href="#lec-01">1. Lab 01: C & Bellek Modeli</a>
+      <a href="#lec-03">2. Lab 03–04: MIPS Temelleri</a>
+      <a href="#lec-05">3. Lab 05: Procedure & Stack</a>
+      <a href="#lec-06">4. Lab 06: Heap (sbrk) & Recursion</a>
+      <a href="#lec-07">5. Lab 07: Verilog HDL & Testbench</a>
+      <a href="#lec-08">6. Lab 08: Single-Cycle Datapath</a>
+      <a href="#lec-09">7. Lab 09: beqi Tasarım & Trace</a>
+    </aside>
 
-    <!-- 1. PDF REHBERİ -->
-    <section class="panel active" id="pdfs">
-      <div class="card">
-        <div class="copy-row">
-          <div>
-            <h2>Öncelikli PDF Okuma Planı</h2>
-            <div class="sub" id="pdfStats">0 / 8 tamamlandı</div>
-          </div>
-          <span class="badge blue" id="pdfPct">0%</span>
+    <main>
+      <!-- LAB 01 -->
+      <section class="lecture" id="lec-01">
+        <span class="tag">LAB 01</span>
+        <h2>C Dili, Pointerlar, Stack ve Heap</h2>
+        <p>Donanım seviyesine inmeden önce C'nin bellek düzenini netleştirmek gerekir. Program belleği kabaca <strong>Text (kod)</strong>, <strong>Data/BSS (global/statik)</strong>, <strong>Heap (dinamik)</strong> ve <strong>Stack (çağrı çerçeveleri)</strong> bölgelerine ayrılır.</p>
+
+        <div class="diagram">
+          <div class="node"><strong>Text</strong><br><span class="sub">Makine buyrukları ve sabitler.</span></div>
+          <div class="node"><strong>Data / BSS</strong><br><span class="sub">Global ve <code>static</code> değişkenler.</span></div>
+          <div class="node"><strong>Heap</strong><br><span class="sub"><code>malloc</code>/<code>sbrk</code>; yukarı büyür.</span></div>
+          <div class="node"><strong>Stack</strong><br><span class="sub">Parametre, <code>$ra</code>, yerel dizi; aşağı büyür.</span></div>
         </div>
-        <div class="progress-wrap"><div class="progress-bar" id="pdfBar"></div></div>
-      </div>
-      <div class="grid" id="pdfGrid"></div>
-    </section>
 
-    <!-- 2. LAB 01: C & POINTER -->
-    <section class="panel" id="c">
-      <div class="card">
-        <h2>Lab 01 — C Dili, Pointerlar ve Stack vs Heap</h2>
-        <p>C'de değişkenler bellek adresine sahip kutulardır. <code>&x</code> adres alırken, <code>*p</code> adresin gösterdiği değeri okur veya değiştirir. Pointer aritmetiğinde <code>p + k</code> işlemi <code>k * sizeof(*p)</code> bayt ileri gider.</p>
-        <div class="grid">
-          <div class="mini">
-            <span class="badge">Kritik Hata</span>
-            <h3>Dangling Pointer (<code>12-failedallocation.c</code>)</h3>
-            <p>Fonksiyon içindeki yerel dizi/değişken <strong>stack</strong>'tedir. Fonksiyon bitince bellek alanı geçersizleşir; başka bir çağrı (<code>stackDisruption</code>) üzerine yazınca bozuk değer okunur.</p>
-          </div>
-          <div class="mini">
-            <span class="badge ok">Doğru Yaklaşım</span>
-            <h3>Heap Tahsisi (<code>13-successfulallocation.c</code>)</h3>
-            <p><code>malloc</code> ile ayrılan alan <strong>heap</strong>'te kalır ve <code>free()</code> çağrılana kadar korunur. Dizi örnekleri (<code>14-dynamicarray.c</code>) için <code>malloc(n * sizeof(int))</code> kullanılır.</p>
-          </div>
-          <div class="mini">
-            <span class="badge blue">Çağrı Modeli</span>
-            <h3>Pass-by-Value vs Pass-by-Pointer</h3>
-            <p>C varsayılan olarak kopya iletir (<code>pass-by-value</code>). Çağrılan fonksiyonun çağıranın değişkenini değiştirmesi için adres (<code>int*</code>) gönderilir (<code>11-passbyreference.c</code>).</p>
-          </div>
+        <h3>Pointer Aritmetiği ve Adresleme</h3>
+        <p><code>int *p = arr;</code> ifadesinde <code>p + i</code> işlemi bayt cinsinden <code>i</code> değil, <code>i * sizeof(int)</code> ekler. Bu ölçekleme, MIPS tarafında dizilere erişirken <code>sll $t1, $t0, 2</code> (4 ile çarpma) olarak karşımıza çıkar.</p>
+
+        <div class="callout warn">
+          <strong>Dangling Pointer Tuzağı (<code>12-failedallocation.c</code>):</strong> Bir fonksiyonda tanımlanan yerel dizi stack'tedir. Fonksiyon döndüğünde o çerçeve serbest kalır; sonraki çağrılar (<code>stackDisruption</code>) aynı adresleri ezdiği için dönen pointer tanımsız davranış üretir. Çözüm <code>malloc</code> ile heap tahsisi ve iş bitince <code>free()</code> çağırmaktır.
         </div>
-      </div>
 
-      <div class="card">
-        <h3>Etkileşimli Pointer Aritmetiği Hesaplayıcısı</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
-          <label>Baz Adres (hex)<br><input id="ptrBase" value="0x1000" /></label>
-          <label>Veri Tipi<br>
-            <select id="ptrSize">
-              <option value="1">char (1 byte)</option>
-              <option value="2">short (2 byte)</option>
-              <option value="4" selected>int / 32-bit ptr (4 byte)</option>
-              <option value="8">double / 64-bit ptr (8 byte)</option>
-            </select>
-          </label>
-          <label>Ofset (k)<br><input id="ptrK" type="number" value="3" style="width:90px" /></label>
-          <button class="primary" type="button" id="ptrCalcBtn">Hesapla</button>
-        </div>
-        <div class="mini" id="ptrResult" style="margin-top:12px"></div>
-      </div>
-    </section>
+        <button class="copy-btn" data-copy="c-code">Kopyala</button>
+        <pre><code id="c-code">int* make_array(int n) {
+    int* arr = (int*)malloc((size_t)n * sizeof(int)); // Heap'te kalıcı alan
+    if (!arr) return NULL;
+    for (int i = 0; i < n; i++) arr[i] = i * 10;
+    return arr; // Çağıran free(arr) ile iade etmelidir
+}</code></pre>
+      </section>
 
-    <!-- 3. LAB 03-06: MIPS ASSEMBLY -->
-    <section class="panel" id="mips">
-      <div class="card">
-        <h2>Lab 03–06 — MIPS Assembly, Syscall, Stack ve Recursion</h2>
-        <div class="grid">
-          <div class="mini">
-            <h3>Lab 03–04: Temeller & Akış</h3>
-            <p><code>.data</code> bölümünde <code>.word</code>, <code>.byte</code>, <code>.asciiz</code> tanımlanır. <code>beq</code>/<code>bne</code> PC-relative (<code>PC + 4 + (offset << 2)</code>), <code>j</code> ise pseudo-direct atlama yapar. Kaydırma (<code>sll</code>/<code>srl</code>) dizi indeksi ×4 hesabında kullanılır.</p>
-          </div>
-          <div class="mini">
-            <h3>Lab 05: Procedure & Stack Convention</h3>
-            <p><code>jal</code> dönüş adresini <code>$ra</code>'ya yazar. İç içe çağrılarda (<code>8_nested_calls.asm</code>, <code>9_calculate_grade.asm</code>) <code>$ra</code> ve korunan <code>$s0-$s7</code> registerları stack'te saklanmalıdır.</p>
-          </div>
-          <div class="mini">
-            <h3>Lab 06: Dinamik Bellek & Recursion</h3>
-            <p><code>syscall 9</code> (<code>sbrk</code>) C'deki <code>malloc</code> karşılığıdır; <code>$a0</code> bayt sayısı, <code>$v0</code> başlangıç adresidir. Özyinelemede (<code>recap_recursion.asm</code>) taban durum + stack geri açılımı kritik sınav konusudur.</p>
-          </div>
-        </div>
-      </div>
+      <!-- LAB 03-04 -->
+      <section class="lecture" id="lec-03">
+        <span class="tag">LAB 03–04</span>
+        <h2>MIPS Assembly: Formatlar, Syscall ve Dallanma</h2>
+        <p>MIPS RISC mimarisinde tüm buyruklar 32 bittir ve üç ana formata ayrılır: <strong>R-type</strong> (<code>opcode, rs, rt, rd, shamt, funct</code>), <strong>I-type</strong> (<code>opcode, rs, rt, imm</code>) ve <strong>J-type</strong> (<code>opcode, target</code>).</p>
 
-      <div class="card">
-        <div class="copy-row">
-          <h3>MIPS Syscall & Buyruk Referansı</h3>
-          <input id="mipsSearch" placeholder="Filtrele: syscall, sbrk, jal, slt..." style="width:260px" />
-        </div>
-        <table style="margin-top:10px">
-          <thead><tr><th>Buyruk / Kod</th><th>İşlev</th><th>Girdi / Çıktı</th><th>Sınav Notu</th></tr></thead>
-          <tbody id="mipsTable"></tbody>
-        </table>
-      </div>
-
-      <div class="card">
-        <div class="copy-row">
-          <h3>Stack Frame Şablonu (<code>9_calculate_grade.asm</code> Mantığı)</h3>
-          <button type="button" data-copy="stackCode">Kopyala</button>
-        </div>
-        <pre><code id="stackCode">subu $sp, $sp, 12     # 3 kelime yer aç (ra, s0, s1)
-sw   $ra, 8($sp)
-sw   $s0, 4($sp)
-sw   $s1, 0($sp)
-
-# ... gövde ve iç içe jal çağrıları ...
-
-lw   $s1, 0($sp)
-lw   $s0, 4($sp)
-lw   $ra, 8($sp)
-addu $sp, $sp, 12
-jr   $ra</code></pre>
-      </div>
-    </section>
-
-    <!-- 4. LAB 07-08: VERILOG & SINGLE-CYCLE CPU -->
-    <section class="panel" id="verilog">
-      <div class="card">
-        <h2>Lab 07–08 — Verilog HDL & Single-Cycle MIPS Datapath</h2>
-        <p>Verilog büyük/küçük harfe duyarlıdır. Sürekli atamalar (<code>assign</code>) <code>wire</code> ile, sıralı/prosedürel bloklar (<code>always</code>) <code>reg</code> ile çalışır. Blokajlı (<code>=</code>) ve blokaj-olmayan (<code><=</code>) atama farkı testbench ve sentezde kritik sorudur.</p>
-        <div class="grid" id="cpuCards"></div>
-        <div class="mini" id="cpuInfo" style="margin-top:14px"></div>
-      </div>
-
-      <div class="card">
-        <h3>Drive'daki Modül Haritası</h3>
         <table>
-          <thead><tr><th>Klasör</th><th>Dosyalar</th><th>Rolü</th></tr></thead>
+          <thead><tr><th>Servis</th><th><code>$v0</code></th><th>Girdi</th><th>Çıktı / Etki</th></tr></thead>
           <tbody>
-            <tr><td><code>adder_substractor</code></td><td><code>full_adder_struct.v</code>, <code>full_adder_dataflow.v</code>, <code>add_sub_struct.v</code>, <code>add_sub_behavioural.v</code></td><td>Yapısal vs veri akışı toplayıcı/çıkarıcı</td></tr>
-            <tr><td><code>register_memory_structural_dataflow</code></td><td><code>sr_latch.v</code>, <code>d_ff_1bit.v</code>, <code>register_32bit.v</code>, <code>memory_write.v</code>, <code>testbench_memory_write.v</code></td><td>Temel saklama elemanları ve yazma doğrulaması</td></tr>
-            <tr><td><code>processor</code></td><td><code>processor.v</code>, <code>alu32.v</code>, <code>signext.v</code>, <code>shift.v</code>, <code>mult2_to_1_32.v</code>, <code>mult2_to_1_5.v</code></td><td>Tek çevrimli MIPS veri yolu birimleri</td></tr>
+            <tr><td><code>print_int</code></td><td><code>1</code></td><td><code>$a0</code> = tamsayı</td><td>Konsola yazdırır</td></tr>
+            <tr><td><code>print_string</code></td><td><code>4</code></td><td><code>$a0</code> = adres</td><td><code>\0</code> görene kadar basar</td></tr>
+            <tr><td><code>read_int</code></td><td><code>5</code></td><td>—</td><td><code>$v0</code> = okunan tamsayı</td></tr>
+            <tr><td><code>sbrk</code></td><td><code>9</code></td><td><code>$a0</code> = byte sayısı</td><td><code>$v0</code> = heap başlangıç adresi</td></tr>
+            <tr><td><code>exit</code></td><td><code>10</code></td><td>—</td><td>Programı sonlandırır</td></tr>
           </tbody>
         </table>
-      </div>
-    </section>
 
-    <!-- 5. LAB 09: BEQI & SINAV -->
-    <section class="panel" id="beqi">
-      <div class="card">
-        <h2>Lab 09 — <code>beqi</code> (B-I-Type) Buyruğu & Sınav Alıştırması</h2>
-        <p><code>excercise_for_lab_exam.pdf</code> kapsamında <strong>Branch Equal Immediate (<code>beqi</code>)</strong> tanımlanır: <code>$rs</code> içeriğini 8-bit işaret genişletilmiş <code>immediate</code> ile karşılaştırır; eşitse hedefi <code>(PC + 4) + (sign_ext(offset[7:0]) << 2)</code> olarak hesaplar. <code>$rt</code> yok sayılır.</p>
-        <div class="bits">
-          <div class="bit-box"><strong>[31:26]</strong><br>opcode (6)<br><code>000110</code></div>
-          <div class="bit-box"><strong>[25:21]</strong><br>rs<br>5 bit</div>
-          <div class="bit-box"><strong>[20:16]</strong><br>rt<br>5 bit (yok sayılır)</div>
-          <div class="bit-box"><strong>[15:8]</strong><br>immediate<br>8 bit</div>
-          <div class="bit-box"><strong>[7:0]</strong><br>address/offset<br>8 bit</div>
-        </div>
-        <div class="actions" style="margin-top:12px">
-          <button class="primary" type="button" id="beqiNext">Sonraki Çevrim</button>
-          <button type="button" id="beqiPrev">Önceki</button>
-          <button type="button" id="beqiReset">Sıfırla</button>
-        </div>
-        <div class="mini" id="beqiBox" style="margin-top:12px"></div>
-      </div>
+        <h3>Dallanma Adresi Hesabı</h3>
+        <p><code>beq $rs, $rt, label</code> buyruğunda 16-bit <code>offset</code> işaret genişletilir, 2 bit sola kaydırılır (kelime hizalaması) ve gecikmeli sonraki buyruk adresi olan <code>PC + 4</code> ile toplanır: <code>Target = (PC + 4) + (sign_ext(offset) << 2)</code>.</p>
+      </section>
 
-      <div class="card">
-        <h3>Kontrol Sinyalleri Kontrol Listesi</h3>
+      <!-- LAB 05 -->
+      <section class="lecture" id="lec-05">
+        <span class="tag">LAB 05</span>
+        <h2>Prosedür Çağrıları, ABI ve Stack Frame</h2>
+        <p><code>jal etiket</code> dönüş adresini (<code>PC + 4</code>) <code>$ra</code> register'ına yazar. Eğer fonksiyon içinde başka bir <code>jal</code> çağrılıyorsa (<code>8_nested_calls.asm</code>, <code>9_calculate_grade.asm</code>), ilk <code>$ra</code> korunmazsa üzerine yazılır ve sonsuz/hatalı dönüş oluşur.</p>
+
+        <ul>
+          <li><strong>Caller-saved (<code>$t0-$t9</code>, <code>$a0-$a3</code>, <code>$v0-$v1</code>):</strong> Çağrılan fonksiyon bunları serbestçe değiştirebilir.</li>
+          <li><strong>Callee-saved (<code>$s0-$s7</code>, <code>$ra</code>):</strong> Fonksiyon kendi içinde kullanacaksa prologda stack'e kaydedip epilogda geri yüklemelidir.</li>
+        </ul>
+
+        <button class="copy-btn" data-copy="m-frame">Kopyala</button>
+        <pre><code id="m-frame">foo:
+    addiu $sp, $sp, -8      # Stack'te 8 byte yer aç
+    sw    $ra, 4($sp)       # Dönüş adresini sakla
+    sw    $s0, 0($sp)       # $s0'ı koru
+    move  $s0, $a0
+    jal   helper            # İç çağrı $ra'yı ezer, ama stack'te güvende
+    addu  $v0, $s0, $v0
+    lw    $s0, 0($sp)
+    lw    $ra, 4($sp)
+    addiu $sp, $sp, 8
+    jr    $ra</code></pre>
+      </section>
+
+      <!-- LAB 06 -->
+      <section class="lecture" id="lec-06">
+        <span class="tag">LAB 06</span>
+        <h2>Dinamik Bellek (<code>sbrk</code>) ve Özyineleme (Recursion)</h2>
+        <p><code>recap_recursion.asm</code> ve <code>lab_exam_2</code> mantığında iki temel kalıp çıkar: (1) çalışma zamanında boyutu bilinen diziyi <code>syscall 9</code> ile heap'te ayırmak, (2) özyinelemeli fonksiyonda taban koşulu (base case) tanımlayıp dönüşte ara sonuçları birleştirmek.</p>
+
+        <div class="callout info">
+          <strong>Sınav Kontrolü:</strong> Özyinelemeli fonksiyonlarda her çağrının kendi <code>$a0</code> parametresine ve <code>$ra</code> değerine ihtiyacı vardır. Base case'de <code>jr $ra</code> ile geri dönerken stack pointer'ı (<code>$sp</code>) her seviyede eşit miktarda geri topladığından emin ol.
+        </div>
+      </section>
+
+      <!-- LAB 07 -->
+      <section class="lecture" id="lec-07">
+        <span class="tag">LAB 07</span>
+        <h2>Verilog HDL: <code>wire</code>, <code>reg</code>, Atamalar ve Testbench</h2>
+        <p>Verilog donanım tanımlar; yazılım sırası gibi okunmaz. Kombinasyonel mantıkta <code>assign</code> veya <code>always @(*)</code>, sıralı mantıkta ise saat kenarına duyarlı <code>always @(posedge clk)</code> kullanılır.</p>
+
         <table>
-          <thead><tr><th>Sinyal</th><th>R-Type</th><th>lw</th><th>sw</th><th>beq</th><th><code>beqi</code> (yeni)</th></tr></thead>
+          <thead><tr><th>Kavram</th><th>Nerede Kullanılır?</th><th>Dikkat Edilecek Nokta</th></tr></thead>
           <tbody>
-            <tr><td><code>RegDst</code></td><td>1</td><td>0</td><td>X</td><td>X</td><td>X (yazma yok)</td></tr>
-            <tr><td><code>ALUSrc</code></td><td>0</td><td>1</td><td>1</td><td>0</td><td>1 (imm ile karşılaştırma)</td></tr>
-            <tr><td><code>Branch</code></td><td>0</td><td>0</td><td>0</td><td>1</td><td>1 (Zero bayrağına bağlı)</td></tr>
-            <tr><td><code>MemWrite</code></td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
-            <tr><td><code>RegWrite</code></td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td><code>wire</code></td><td><code>assign</code>, modül port bağlantıları</td><td>Değer saklamaz; sürücüsü olmalıdır.</td></tr>
+            <tr><td><code>reg</code></td><td><code>always</code> blokları içi</td><td>Her <code>reg</code> mutlaka flip-flop üretmez (kombinasyonel <code>always</code> latch riski taşır).</td></tr>
+            <tr><td><code>=</code> (blocking)</td><td>Kombinasyonel <code>always</code>, testbench</td><td>Sıralı atanır; bir sonraki satır güncel değeri görür.</td></tr>
+            <tr><td><code><=</code> (non-blocking)</td><td>Sıralı <code>always @(posedge clk)</code></td><td>Saat kenarında tüm çıkışlar eşzamanlı güncellenir.</td></tr>
           </tbody>
         </table>
-      </div>
-    </section>
+      </section>
 
-    <!-- 6. QUIZ -->
-    <section class="panel" id="quiz">
-      <div class="card">
-        <div class="copy-row">
-          <h2>Sınav Öncesi Etkileşimli Quiz</h2>
-          <span class="badge ok" id="quizScore">Skor: 0 / 5</span>
+      <!-- LAB 08 -->
+      <section class="lecture" id="lec-08">
+        <span class="tag">LAB 08</span>
+        <h2>Single-Cycle MIPS Datapath ve Kontrol Sinyalleri</h2>
+        <p>Tek çevrimli işlemcide (<code>processor.v</code>) tek bir buyruk Fetch, Decode, Execute, Memory ve Write-Back aşamalarını tek saat periyodunda tamamlar. Bu nedenle saat periyodu en yavaş buyruğun (genellikle <code>lw</code>) kritik yoluna göre belirlenir.</p>
+
+        <ul>
+          <li><strong><code>RegDst</code>:</strong> Hedef register numarasını <code>rt</code> (0) mi yoksa <code>rd</code> (1) mi seçer.</li>
+          <li><strong><code>ALUSrc</code>:</strong> ALU'nun ikinci girişinin <code>rt</code> (0) mi yoksa işaret genişletilmiş <code>imm</code> (1) mi olacağını belirler.</li>
+          <li><strong><code>MemtoReg</code>:</strong> Register dosyasına yazılacak verinin ALU çıkışı (0) mı yoksa Data Memory çıkışı (1) mı olduğunu seçer.</li>
+          <li><strong><code>Branch</code> + <code>Zero</code>:</strong> Koşul sağlanırsa <code>PCSrc</code> aktif olur ve dallanma hedefi PC'ye yüklenir.</li>
+        </ul>
+      </section>
+
+      <!-- LAB 09 -->
+      <section class="lecture" id="lec-09">
+        <span class="tag">LAB 09 — SINAV ODAĞI</span>
+        <h2><code>beqi</code> (B-I-Type) Buyruğu, Kodlama ve Adım Adım Trace</h2>
+        <p><code>excercise_for_lab_exam.pdf</code> alıştırmasında <strong>Branch Equal Immediate (<code>beqi</code>)</strong>, <code>opcode = 6'b000110</code> ile tanımlanır. Amaç, ikinci register okumak yerine <code>rs</code> değerini doğrudan anlık (immediate) sabit ile kıyaslamaktır.</p>
+
+        <table>
+          <thead><tr><th>Alan</th><th>Bit Aralığı</th><th>Açıklama</th></tr></thead>
+          <tbody>
+            <tr><td><code>opcode</code></td><td><code>[31:26]</code></td><td><code>000110</code> (6)</td></tr>
+            <tr><td><code>rs</code></td><td><code>[25:21]</code></td><td>Karşılaştırılacak kaynak register</td></tr>
+            <tr><td><code>rt</code></td><td><code>[20:16]</code></td><td><code>beqi</code> için kullanılmaz / don't-care</td></tr>
+            <tr><td><code>imm</code></td><td><code>[15:8]</code></td><td>8-bit karşılaştırma sabiti (işaret genişletmeli)</td></tr>
+            <tr><td><code>offset</code></td><td><code>[7:0]</code></td><td>8-bit PC-relative dal ofseti</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>Örnek Trace Mantığı:</strong> <code>$t0</code> başlangıçta 3, adım sabiti <code>$t3 = 3</code> ise; <code>PC=0</code>'da <code>$t0=3</code>, <code>PC=4</code>'te <code>beqi $t0, 6, START</code> koşulu sağlanmaz (<code>PC=8</code>), <code>PC=8</code>'de <code>$t0=6</code> olur ve <code>PC=12</code>'de eşitlik sağlandığı için <code>START</code> etiketine dallanılır.
         </div>
-        <div id="quizContainer" style="margin-top:12px"></div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
   <script>
-    const STORAGE_KEY = 'ceng311_lab311_v2';
-    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    state.pdfs = state.pdfs || {};
-    state.quiz = state.quiz || {};
-    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-    // Tema
-    if (state.theme === 'light') document.body.classList.add('light');
+    const KEY = 'ceng311_lecture_theme';
+    if (localStorage.getItem(KEY) === 'light') document.body.classList.add('light');
     document.getElementById('themeBtn').onclick = () => {
       document.body.classList.toggle('light');
-      state.theme = document.body.classList.contains('light') ? 'light' : 'dark';
-      save();
+      localStorage.setItem(KEY, document.body.classList.contains('light') ? 'light' : 'dark');
     };
 
-    // Sekmeler (varsayılan her zaman 1. sekme)
-    const tabs = document.querySelectorAll('.tab');
-    const panels = document.querySelectorAll('.panel');
-    function openTab(id) {
-      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
-      panels.forEach(p => p.classList.toggle('active', p.id === id));
-    }
-    tabs.forEach(t => t.onclick = () => openTab(t.dataset.tab));
-
-    // PDF Listesi
-    const pdfItems = [
-      ['excercise_for_lab_exam.pdf', 'Lab 09', 'beqi (opcode 6) B-I-type formatı, hedef adres hesabı ve beklenen PC trace.'],
-      ['MIPS_Green_Sheet.pdf', 'Lab 03', 'R/I/J formatları, opcode/funct hex değerleri, register çağrı kuralları.'],
-      ['MIPS_Instruction_Set.pdf', 'Lab 03', 'Aritmetik, mantık, branch/jump ve syscall (1,4,5,8,9,10,11,12) tablosu.'],
-      ['mips_lite_processor_lab8_9.pdf', 'Lab 08–09', 'PC, Instruction Memory, ALU, Data Memory, Register File ve kontrol sinyalleri.'],
-      ['verilog_hdl_and_modelsim_introduction.pdf', 'Lab 07', 'Syntax, wire/reg farkı, vektör/bit-select, blokajlı ve blokaj-olmayan atamalar.'],
-      ['Instructions 3.pdf', 'Lab 05', 'jal/jr prosedür çağrıları, iç içe çağrılarda $sp ile $ra ve $s* koruma.'],
-      ['Instructions 4.pdf', 'Lab 06', 'sbrk (syscall 9) ile dinamik dizi tahsisi ve özyinelemeli (recursion) şablonlar.'],
-      ['lab01-pointers.pdf', 'Lab 01', 'Pointer aritmetiği, pass-by-pointer, stack/heap ve malloc/free yaşam döngüsü.']
-    ];
-    function renderPdfs() {
-      const grid = document.getElementById('pdfGrid');
-      grid.innerHTML = pdfItems.map(([name, lab, desc], i) => `
-        <div class="card" style="margin:0">
-          <div class="copy-row">
-            <span class="badge">${lab}</span>
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
-              <input type="checkbox" ${state.pdfs[i] ? 'checked' : ''} data-pdf="${i}" />
-              <span>Okundu</span>
-            </label>
-          </div>
-          <h3 style="margin:10px 0 6px">${name}</h3>
-          <div class="sub">${desc}</div>
-        </div>`).join('');
-      grid.querySelectorAll('input[data-pdf]').forEach(cb => {
-        cb.onchange = () => { state.pdfs[cb.dataset.pdf] = cb.checked; save(); updatePdfStats(); };
+    const sections = [...document.querySelectorAll('section.lecture')];
+    const links = [...document.querySelectorAll('aside a')];
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+        }
       });
-      updatePdfStats();
-    }
-    function updatePdfStats() {
-      const done = Object.values(state.pdfs).filter(Boolean).length;
-      const pct = Math.round((done / pdfItems.length) * 100);
-      document.getElementById('pdfStats').textContent = `${done} / ${pdfItems.length} PDF tamamlandı`;
-      document.getElementById('pdfPct').textContent = `${pct}%`;
-      document.getElementById('pdfBar').style.width = `${pct}%`;
-    }
-    renderPdfs();
+    }, { rootMargin: '-25% 0px -65% 0px' });
+    sections.forEach(s => obs.observe(s));
 
-    // Pointer Hesaplayıcı
-    function calcPtr() {
-      const raw = document.getElementById('ptrBase').value.trim();
-      const base = Number.parseInt(raw, 16);
-      const size = Number(document.getElementById('ptrSize').value);
-      const k = Number(document.getElementById('ptrK').value) || 0;
-      const out = document.getElementById('ptrResult');
-      if (Number.isNaN(base)) { out.textContent = 'Geçerli bir hex adres gir (ör. 0x1000).'; return; }
-      const addr = base + k * size;
-      out.innerHTML = `Baz: <code>0x${base.toString(16).toUpperCase()}</code> | Adım: <code>${size}B</code> | Toplam fark: <code>+${k * size}B</code> → Hedef Adres: <strong><code>0x${addr.toString(16).toUpperCase()}</code></strong>`;
-    }
-    document.getElementById('ptrCalcBtn').onclick = calcPtr;
-    calcPtr();
+    document.getElementById('lecSearch').oninput = e => {
+      const q = e.target.value.trim().toLowerCase();
+      sections.forEach(s => {
+        const match = !q || s.textContent.toLowerCase().includes(q);
+        s.classList.toggle('hidden-lec', !match);
+      });
+    };
 
-    // MIPS Tablosu
-    const mipsRows = [
-      ['syscall 1', 'print_int', '$v0=1, $a0=int', 'Ekrana tamsayı basar'],
-      ['syscall 4', 'print_string', '$v0=4, $a0=adres', 'Null-terminated metin basar'],
-      ['syscall 5', 'read_int', '$v0=5 → $v0=int', 'Kullanıcıdan tamsayı okur'],
-      ['syscall 9', 'sbrk', '$v0=9, $a0=byte → $v0=ptr', 'Heap üzerinde dinamik alan ayırır'],
-      ['syscall 10', 'exit', '$v0=10', 'SPIM programını sonlandırır'],
-      ['syscall 11 / 12', 'print_char / read_char', '$a0=char / $v0=char', 'Tek karakter giriş/çıkışı'],
-      ['beq / bne', 'Koşullu dallanma', 'rs, rt, label', 'PC+4 + (sign_ext(imm)<<2)'],
-      ['slt / slti', 'Küçüktür karşılaştırma', 'rd, rs, rt', 'Doğruysa 1, değilse 0'],
-      ['jal / jr $ra', 'Alt yordam çağrısı', '$ra ← PC+4', 'İç içe çağrıda stack zorunlu']
-    ];
-    function renderMips() {
-      const q = document.getElementById('mipsSearch').value.trim().toLowerCase();
-      document.getElementById('mipsTable').innerHTML = mipsRows
-        .filter(r => !q || r.join(' ').toLowerCase().includes(q))
-        .map(r => `<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('');
-    }
-    document.getElementById('mipsSearch').oninput = renderMips;
-    renderMips();
-
-    // Kopyala butonları
-    document.querySelectorAll('[data-copy]').forEach(btn => {
+    document.querySelectorAll('.copy-btn').forEach(btn => {
       btn.onclick = async () => {
-        const text = document.getElementById(btn.dataset.copy).textContent;
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent);
         const old = btn.textContent;
         btn.textContent = 'Kopyalandı';
         setTimeout(() => btn.textContent = old, 1200);
       };
     });
-
-    // CPU Blokları
-    const cpuData = [
-      ['PC (32-bit)', 'Her çevrimde dallanma yoksa PC + 4 güncellenir; dallanmada hedef adres yazılır.'],
-      ['Instruction Memory', '2D register dizisi gibi modellenir; PC adresine karşılık 32-bit buyruğu verir.'],
-      ['Register File', '32 adet 32-bit register. rs/rt eşzamanlı okunur; RegWrite=1 ise yazma yapılır.'],
-      ['ALU & ALU Control', 'ALUOp ve funct/opcode sinyallerine göre toplama, çıkarma, mantık ve Zero bayrağı üretir.'],
-      ['Data Memory', 'lw için MemRead, sw için MemWrite aktif olur; adres ALU çıkışından gelir.'],
-      ['Sign-Extend & Shift', '16-bit immediate değerini 32-bite genişletir; branch ofsetini << 2 ile bayt adresine çevirir.']
-    ];
-    const cpuCards = document.getElementById('cpuCards');
-    const cpuInfo = document.getElementById('cpuInfo');
-    cpuCards.innerHTML = cpuData.map(([title, desc], i) =>
-      `<button class="mini" style="text-align:left" data-cpu="${i}"><strong>${title}</strong><div class="sub">Detay için tıkla</div></button>`
-    ).join('');
-    cpuCards.querySelectorAll('[data-cpu]').forEach(b => {
-      b.onclick = () => {
-        const [title, desc] = cpuData[b.dataset.cpu];
-        cpuInfo.innerHTML = `<strong>${title}:</strong> ${desc}`;
-      };
-    });
-    cpuInfo.innerHTML = `<strong>${cpuData[0][0]}:</strong> ${cpuData[0][1]}`;
-
-    // beqi İzleyici
-    const trace = [
-      { pc: 0, t0: 3, note: 'add $t0, $t0, $t3 → $t0=3. Sıradaki buyruk PC=4.' },
-      { pc: 4, t0: 3, note: 'beqi $t0, 6, START → 3 != 6 olduğu için dallanma yok; PC=8.' },
-      { pc: 8, t0: 6, note: 'add $t0, $t0, $t3 → $t0=6. Sıradaki buyruk PC=12.' },
-      { pc: 12, t0: 6, note: 'beqi $t0, 6, START → 6 == 6! (PC+4)+(offset<<2) ile START (0) adresine dönülür.' }
-    ];
-    let bIdx = 0;
-    function renderBeqi() {
-      const s = trace[bIdx];
-      document.getElementById('beqiBox').innerHTML =
-        `<div><strong>Adım ${bIdx + 1}/${trace.length}</strong> • <code>PC = ${s.pc}</code> • <code>$t0 = ${s.t0}</code></div><div style="margin-top:6px">${s.note}</div>`;
-    }
-    document.getElementById('beqiNext').onclick = () => { bIdx = (bIdx + 1) % trace.length; renderBeqi(); };
-    document.getElementById('beqiPrev').onclick = () => { bIdx = (bIdx - 1 + trace.length) % trace.length; renderBeqi(); };
-    document.getElementById('beqiReset').onclick = () => { bIdx = 0; renderBeqi(); };
-    renderBeqi();
-
-    // Quiz
-    const questions = [
-      ['Fonksiyon içindeki yerel dizinin adresini döndürmek neden hatalıdır?', ['Stack çerçevesi fonksiyondan çıkınca geçersizleşir', 'Return değeri 32-bit olamaz', 'malloc zorunludur'], 0],
-      ['İç içe jal çağrısında $ra neden stackte saklanır?', ['İç çağrı $ra değerinin üzerine yazar', 'ALU Zero bayrağını sıfırlar', 'Syscall 10 gerektirir'], 0],
-      ['SPIM dinamik bellek ayırma (sbrk) servis kodu nedir?', ['4', '9', '10'], 1],
-      ['Verilog sürekli atama (assign) hangi tip ile kullanılır?', ['wire', 'reg', 'parameter'], 0],
-      ['beqi (opcode 000110) hangi alanı yok sayar?', ['$rs', '$rt', 'PC'], 1]
-    ];
-    function renderQuiz() {
-      const box = document.getElementById('quizContainer');
-      box.innerHTML = questions.map(([q, opts, ans], qi) => `
-        <div class="mini" style="margin-bottom:12px">
-          <strong>${qi + 1}. ${q}</strong>
-          ${opts.map((o, oi) => {
-            const picked = state.quiz[qi];
-            let cls = 'quiz-opt';
-            if (picked !== undefined) {
-              if (oi === ans) cls += ' correct';
-              else if (oi === picked) cls += ' wrong';
-            }
-            return `<button class="${cls}" data-q="${qi}" data-o="${oi}">${o}</button>`;
-          }).join('')}
-        </div>`).join('');
-      box.querySelectorAll('.quiz-opt').forEach(btn => {
-        btn.onclick = () => {
-          state.quiz[btn.dataset.q] = Number(btn.dataset.o);
-          save();
-          renderQuiz();
-        };
-      });
-      let score = 0;
-      questions.forEach(([, , ans], i) => { if (state.quiz[i] === ans) score++; });
-      document.getElementById('quizScore').textContent = `Skor: ${score} / ${questions.length}`;
-    }
-    renderQuiz();
-
-    // Global Arama
-    const gSearch = document.getElementById('globalSearch');
-    const sBox = document.getElementById('searchResults');
-    const corpus = [
-      ...pdfItems.map(([n, l, d]) => ({ tab: 'pdfs', title: `${l} • ${n}`, text: d })),
-      ...mipsRows.map(([c, f, io, n]) => ({ tab: 'mips', title: `MIPS • ${c}`, text: `${f} ${io} ${n}` })),
-      ...cpuData.map(([t, d]) => ({ tab: 'verilog', title: `CPU • ${t}`, text: d })),
-      ...trace.map(t => ({ tab: 'beqi', title: `beqi • PC=${t.pc}`, text: t.note }))
-    ];
-    gSearch.oninput = () => {
-      const q = gSearch.value.trim().toLowerCase();
-      if (!q) { sBox.style.display = 'none'; return; }
-      const hits = corpus.filter(x => (x.title + ' ' + x.text).toLowerCase().includes(q));
-      sBox.style.display = 'block';
-      sBox.innerHTML = `<h3>Arama Sonuçları (${hits.length})</h3>` + (hits.length
-        ? hits.slice(0, 8).map(h => `<div class="mini" style="margin-bottom:8px;cursor:pointer" data-jump="${h.tab}"><strong>${h.title}</strong><div class="sub">${h.text}</div></div>`).join('')
-        : '<div class="sub">Eşleşme bulunamadı.</div>');
-      sBox.querySelectorAll('[data-jump]').forEach(el => {
-        el.onclick = () => { openTab(el.dataset.jump); sBox.style.display = 'none'; };
-      });
-    };
-
-    // Sıfırla
-    document.getElementById('resetProgressBtn').onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
-    };
   </script>
 </body>
 </html>
