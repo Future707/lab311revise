@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CENG 311 (Lab311) Bilgisayar Mimarisi Çalışma Sitesi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            academic: {
+              bg: '#FAFAF8',
+              card: '#FFFFFF',
+              ink: '#1F1F1C',
+              muted: '#5A5A52',
+              border: '#E5E4DF',
+              accent: '#B8361A',
+              accentHover: '#992A12',
+              accentSoft: '#FBF1EE',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAFAF8;
+      color: #1F1F1C;
+      font-family: 'Inter', sans-serif;
+    }
+    .code-block {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #1F1F1C;
+      color: #F4F3EE;
+      border-radius: 0.75rem;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background-color: #B8361A;
+      color: #FFFFFF;
+      border-color: #B8361A;
+      box-shadow: 0 2px 8px rgba(184, 54, 26, 0.22);
+    }
+    .datapath-node {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .datapath-node:hover {
+      border-color: #B8361A;
+      transform: translateY(-2px);
+    }
+    .datapath-node.selected {
+      border-color: #B8361A;
+      background-color: #FBF1EE;
+      box-shadow: 0 4px 12px rgba(184, 54, 26, 0.14);
+    }
+    /* Hide scrollbar for clean horizontal tab scrolling on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Üst Başlık ve Sabit Sekme Navigasyonu -->
+  <header class="sticky top-0 z-40 bg-academic-bg/95 backdrop-blur border-b border-academic-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div>
+          <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-academic-accent bg-academic-accentSoft px-2.5 py-0.5 rounded-full mb-1">
+            CENG 311 · Lab311
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-academic-ink">
+            Bilgisayar Mimarisi Çalışma Rehberi
+          </h1>
+        </div>
+        <!-- Küresel İlerleme Göstergesi -->
+        <div class="flex items-center gap-3 bg-academic-card border border-academic-border rounded-xl px-3.5 py-2 self-start sm:self-auto">
+          <div class="text-right">
+            <div class="text-[11px] text-academic-muted font-medium">PDF İlerlemesi</div>
+            <div id="global-progress-text" class="text-sm font-bold text-academic-ink">0 / 13</div>
+          </div>
+          <div class="w-20 h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div id="global-progress-bar" class="h-full bg-academic-accent transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sekme Butonları -->
+      <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Sekmeler">
+        <button data-tab="overview" class="tab-btn active shrink-0 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-academic-border bg-academic-card text-academic-ink hover:border-academic-accent">
+          Genel Bakış & PDF Rehberi
+        </button>
+        <button data-tab="c-pointers" class="tab-btn shrink-0 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-academic-border bg-academic-card text-academic-ink hover:border-academic-accent">
+          1. C & Pointers (Lab 01)
+        </button>
+        <button data-tab="mips" class="tab-btn shrink-0 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-academic-border bg-academic-card text-academic-ink hover:border-academic-accent">
+          2. MIPS Assembly (Lab 03-06)
+        </button>
+        <button data-tab="verilog" class="tab-btn shrink-0 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-academic-border bg-academic-card text-academic-ink hover:border-academic-accent">
+          3. Verilog & Single-Cycle (Lab 07-08)
+        </button>
+        <button data-tab="beqi" class="tab-btn shrink-0 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-academic-border bg-academic-card text-academic-ink hover:border-academic-accent">
+          4. Lab 09: beqi Alıştırması
+        </button>
+        <button data-tab="cheatsheet" class="tab-btn shrink-0 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-academic-border bg-academic-card text-academic-ink hover:border-academic-accent">
+          Hızlı Referans & Quiz
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== SEKME 1: GENEL BAKIŞ & PDF REHBERİ ==================== -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <!-- Dönem Yol Haritası -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h2 class="text-lg font-bold mb-1">Lab311 Dönem Yol Haritası</h2>
+        <p class="text-sm text-academic-muted mb-5">
+          C dilindeki bellek ve pointer yönetiminden başlayıp MIPS Assembly, Verilog HDL ve tek çevrimli (Single-Cycle) işlemci tasarımına uzanan akış:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="p-4 rounded-xl border border-academic-border bg-academic-bg">
+            <div class="text-xs font-bold text-academic-accent mb-1">ADIM 1 · LAB 01</div>
+            <div class="font-bold text-sm mb-1">C & Pointers</div>
+            <p class="text-xs text-academic-muted">Veri tipleri, lvalue/rvalue, pointer aritmetiği, Stack vs Heap, <code class="font-mono">malloc</code>/<code class="font-mono">free</code>.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-academic-border bg-academic-bg">
+            <div class="text-xs font-bold text-academic-accent mb-1">ADIM 2 · LAB 03-04</div>
+            <div class="font-bold text-sm mb-1">MIPS & SPIM</div>
+            <p class="text-xs text-academic-muted">Register düzeni, syscall, shift, branch, jump ve döngü yapıları.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-academic-border bg-academic-bg">
+            <div class="text-xs font-bold text-academic-accent mb-1">ADIM 3 · LAB 05-06</div>
+            <div class="font-bold text-sm mb-1">Stack & Recursion</div>
+            <p class="text-xs text-academic-muted"><code class="font-mono">jal</code>/<code class="font-mono">jr</code>, <code class="font-mono">$sp</code> ile nested çağrılar, <code class="font-mono">sbrk</code> dinamik bellek.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-academic-border bg-academic-bg">
+            <div class="text-xs font-bold text-academic-accent mb-1">ADIM 4 · LAB 07-08</div>
+            <div class="font-bold text-sm mb-1">Verilog & Datapath</div>
+            <p class="text-xs text-academic-muted">ModelSim, <code class="font-mono">wire</code>/<code class="font-mono">reg</code>, ALU, Single-Cycle MIPS 5 yapı taşı.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-academic-accent/40 bg-academic-accentSoft">
+            <div class="text-xs font-bold text-academic-accent mb-1">ADIM 5 · LAB 09</div>
+            <div class="font-bold text-sm mb-1">Yeni Buyruk: beqi</div>
+            <p class="text-xs text-academic-muted">B-I-type buyruk ekleme, control/datapath güncellemesi ve PC izleme.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Öncelikli Okunacak PDF Listesi (localStorage destekli) -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold">Öncelikli Okuma Listesi (PDF Rehberi)</h2>
+            <p class="text-sm text-academic-muted">Okuduklarını işaretle; ilerlemen tarayıcında otomatik olarak kaydedilir.</p>
+          </div>
+          <button id="reset-progress-btn" class="text-xs font-semibold text-academic-muted hover:text-academic-accent border border-academic-border rounded-lg px-3 py-1.5 self-start sm:self-auto">
+            İşaretleri Temizle
+          </button>
+        </div>
+
+        <div id="pdf-checklist" class="space-y-2.5">
+          <!-- JavaScript ile doldurulacak -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEKME 2: C & POINTERS (LAB 01) ==================== -->
+    <section id="tab-c-pointers" class="tab-panel hidden space-y-6">
+      <!-- Veri Tipleri Tablosu -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h2 class="text-lg font-bold mb-1">C Veri Tipleri, Boyutları ve Aralıkları</h2>
+        <p class="text-sm text-academic-muted mb-4">Tipik 64-bit / standart C laboratuvar ortamı için temel boyut ve işaret (signed/unsigned) aralıkları:</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-academic-border text-xs uppercase text-academic-muted bg-academic-bg">
+                <th class="py-2.5 px-3 font-semibold rounded-tl-lg">Veri Tipi</th>
+                <th class="py-2.5 px-3 font-semibold">Boyut (Byte)</th>
+                <th class="py-2.5 px-3 font-semibold">Signed Aralık</th>
+                <th class="py-2.5 px-3 font-semibold rounded-tr-lg">Unsigned Aralık</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-academic-border font-mono text-xs sm:text-sm">
+              <tr><td class="py-2.5 px-3 font-bold text-academic-accent">char</td><td class="py-2.5 px-3">1</td><td class="py-2.5 px-3">-128 .. 127</td><td class="py-2.5 px-3">0 .. 255</td></tr>
+              <tr><td class="py-2.5 px-3 font-bold text-academic-accent">short</td><td class="py-2.5 px-3">2</td><td class="py-2.5 px-3">-32,768 .. 32,767</td><td class="py-2.5 px-3">0 .. 65,535</td></tr>
+              <tr><td class="py-2.5 px-3 font-bold text-academic-accent">int</td><td class="py-2.5 px-3">4</td><td class="py-2.5 px-3">-2,147,483,648 .. 2,147,483,647</td><td class="py-2.5 px-3">0 .. 4,294,967,295</td></tr>
+              <tr><td class="py-2.5 px-3 font-bold text-academic-accent">long</td><td class="py-2.5 px-3">4 / 8</td><td class="py-2.5 px-3">±2.14e9 (32-bit) / ±9.22e18 (64-bit)</td><td class="py-2.5 px-3">0 .. 4.29e9 / 1.84e19</td></tr>
+              <tr><td class="py-2.5 px-3 font-bold text-academic-accent">float</td><td class="py-2.5 px-3">4</td><td class="py-2.5 px-3">~ ±3.4e38 (IEEE 754 tek duyarlı)</td><td class="py-2.5 px-3">Yok</td></tr>
+              <tr><td class="py-2.5 px-3 font-bold text-academic-accent">double</td><td class="py-2.5 px-3">8</td><td class="py-2.5 px-3">~ ±1.7e308 (IEEE 754 çift duyarlı)</td><td class="py-2.5 px-3">Yok</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- lvalue vs rvalue & Pointer Aritmetiği -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+          <h3 class="text-base font-bold">lvalue vs rvalue</h3>
+          <p class="text-sm text-academic-muted">
+            <strong>lvalue (Locator Value):</strong> Bellekte tanımlı bir adresi olan ve atama operatörünün (<code class="font-mono">=</code>) sol tarafında yer alabilen ifadedir. Örn: <code class="font-mono">x</code>, <code class="font-mono">*p</code>, <code class="font-mono">arr[i]</code>.
+          </p>
+          <p class="text-sm text-academic-muted">
+            <strong>rvalue (Read Value):</strong> Kalıcı bir bellek adresi olmayan, yalnızca değer taşıyan geçici ifadedir. Örn: <code class="font-mono">42</code>, <code class="font-mono">x + 5</code>, <code class="font-mono">&amp;x</code>.
+          </p>
+          <div class="code-block p-3.5 text-xs leading-relaxed">
+<span class="text-amber-300">int</span> x = <span class="text-emerald-300">10</span>;      <span class="text-gray-400">// x -> lvalue, 10 -> rvalue</span>
+<span class="text-amber-300">int</span> *p = &amp;x;     <span class="text-gray-400">// &amp;x -> adres alma (rvalue)</span>
+*p = <span class="text-emerald-300">20</span>;         <span class="text-gray-400">// *p -> dereference (lvalue)</span>
+<span class="text-gray-400">// 10 = x;       // HATA! 10 bir rvalue'dur.</span>
+          </div>
+        </div>
+
+        <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+          <h3 class="text-base font-bold">Pointer Aritmetiği & Dizi İlişkisi</h3>
+          <p class="text-sm text-academic-muted">
+            Bir pointer'a <code class="font-mono">a</code> tam sayısı eklendiğinde adres <code class="font-mono">a</code> byte değil, işaret ettiği tipin boyutu kadar ilerler:
+          </p>
+          <div class="bg-academic-accentSoft border border-academic-accent/20 rounded-xl px-4 py-2.5 font-mono text-sm font-bold text-academic-accent text-center">
+            p + a  →  p + a * sizeof(*p)
+          </div>
+          <p class="text-sm text-academic-muted">
+            Dizi ismi aslında ilk elemanın adresine karşılık gelir:
+          </p>
+          <div class="code-block p-3.5 text-xs leading-relaxed">
+<span class="text-gray-400">// Dizi-pointer eşdeğerliği</span>
+my_array[i]  ==  *(my_array + i)
+&amp;my_array[i] ==  (my_array + i)
+          </div>
+        </div>
+      </div>
+
+      <!-- Etkileşimli Pointer Aritmetiği Hesaplayıcı -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-base font-bold mb-1">Etkileşimli Pointer Aritmetiği Hesaplayıcı</h3>
+        <p class="text-sm text-academic-muted mb-4">Veri tipini, başlangıç adresini (hex) ve offset değerini girerek yeni bellek adresini hesapla.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div>
+            <label for="ptr-type" class="block text-xs font-semibold text-academic-muted mb-1">Veri Tipi</label>
+            <select id="ptr-type" class="w-full rounded-lg border border-academic-border bg-academic-bg px-3 py-2 text-sm font-mono focus:outline-none focus:border-academic-accent">
+              <option value="1">char (1 byte)</option>
+              <option value="2">short (2 byte)</option>
+              <option value="4" selected>int (4 byte)</option>
+              <option value="8">double (8 byte)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ptr-base" class="block text-xs font-semibold text-academic-muted mb-1">Başlangıç Adresi (Hex)</label>
+            <input id="ptr-base" type="text" value="0x1000" class="w-full rounded-lg border border-academic-border bg-academic-bg px-3 py-2 text-sm font-mono focus:outline-none focus:border-academic-accent" />
+          </div>
+          <div>
+            <label for="ptr-offset" class="block text-xs font-semibold text-academic-muted mb-1">Offset (a)</label>
+            <input id="ptr-offset" type="number" value="3" class="w-full rounded-lg border border-academic-border bg-academic-bg px-3 py-2 text-sm font-mono focus:outline-none focus:border-academic-accent" />
+          </div>
+          <div class="bg-academic-accentSoft border border-academic-accent/30 rounded-xl px-4 py-2 text-center">
+            <div class="text-[11px] font-semibold text-academic-muted">Yeni Adres (p + a)</div>
+            <div id="ptr-result" class="text-lg font-extrabold font-mono text-academic-accent">0x100C</div>
+          </div>
+        </div>
+        <p id="ptr-formula" class="text-xs font-mono text-academic-muted mt-3">
+          Formül: 0x1000 + (3 * 4 byte) = 0x1000 + 12 byte (0xC) = 0x100C
+        </p>
+      </div>
+
+      <!-- Stack vs Heap: failed vs successful allocation -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-base font-bold mb-1">Stack vs Heap: Neden 12-failedallocation.c Başarısız Olur?</h3>
+        <p class="text-sm text-academic-muted mb-4">
+          Fonksiyon içindeki yerel değişkenler <strong>Stack</strong> üzerinde tutulur ve fonksiyon bittiğinde silinir. Bu yüzden yerel bir değişkenin adresini döndürmek <em>dangling pointer</em> (geçersiz işaretçi) oluşturur. Dinamik bellek için <strong>Heap</strong> üzerinde <code class="font-mono">malloc</code> kullanılmalı ve iş bitince <code class="font-mono">free</code> edilmelidir.
+        </p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
+            <div class="text-xs font-bold text-red-700 mb-1.5">✗ Hatalı — 12-failedallocation.c (Stack)</div>
+            <div class="code-block p-3.5 text-xs leading-relaxed">
+<span class="text-amber-300">int</span>* create_value() {
+    <span class="text-amber-300">int</span> local_var = <span class="text-emerald-300">42</span>;  <span class="text-gray-400">// Stack'te</span>
+    <span class="text-amber-300">return</span> &amp;local_var;   <span class="text-red-400">// TEHLİKE! Fonksiyon bitince geçersiz</span>
+}
+            </div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-emerald-700 mb-1.5">✓ Doğru — 13-successfulallocation.c / 14-dynamicarray.c (Heap)</div>
+            <div class="code-block p-3.5 text-xs leading-relaxed">
+<span class="text-amber-300">int</span>* create_array(<span class="text-amber-300">int</span> n) {
+    <span class="text-amber-300">int</span> *arr = (<span class="text-amber-300">int</span>*) malloc(n * <span class="text-amber-300">sizeof</span>(<span class="text-amber-300">int</span>));
+    <span class="text-amber-300">return</span> arr;          <span class="text-emerald-300">// Heap'te kalıcı</span>
+}
+<span class="text-gray-400">// main() içinde kullanım sonrası: free(arr);</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEKME 3: MIPS ASSEMBLY (LAB 03-06) ==================== -->
+    <section id="tab-mips" class="tab-panel hidden space-y-6">
+      <!-- SPIM Kısayolları -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h2 class="text-lg font-bold mb-1">SPIM Simülatörü Kullanımı (Lab 03)</h2>
+        <p class="text-sm text-academic-muted mb-4">MIPS assembly kodlarını çalıştırıp register/bellek değişimini izlemek için temel kısayollar:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-academic-bg border border-academic-border">
+            <div class="font-mono text-xs font-bold text-academic-accent mb-1">Alt + F + I</div>
+            <div class="text-sm font-semibold">Reinitialize &amp; Load File</div>
+            <p class="text-xs text-academic-muted">Belleği ve register'ları sıfırlayıp yeni <code class="font-mono">.asm</code> dosyasını yükler.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-academic-bg border border-academic-border">
+            <div class="font-mono text-xs font-bold text-academic-accent mb-1">F5</div>
+            <div class="text-sm font-semibold">Run</div>
+            <p class="text-xs text-academic-muted">Programı kesintisiz olarak sonuna (veya breakpoint'e) kadar çalıştırır.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-academic-bg border border-academic-border">
+            <div class="font-mono text-xs font-bold text-academic-accent mb-1">F10</div>
+            <div class="text-sm font-semibold">Single Step</div>
+            <p class="text-xs text-academic-muted">Tek bir buyruk çalıştırarak <code class="font-mono">PC</code> ve register değişimini adım adım gösterir.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Syscall Tablosu -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-base font-bold mb-1">MIPS System Call (<code class="font-mono">syscall</code>) Tablosu</h3>
+        <p class="text-sm text-academic-muted mb-3">Çağrı kodunu <code class="font-mono">$v0</code> register'ına yükleyin, argümanları <code class="font-mono">$a0</code> (veya <code class="font-mono">$f12</code>) içine koyun ve <code class="font-mono">syscall</code> çağırın.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-academic-border bg-academic-bg text-academic-muted uppercase text-xs">
+                <th class="py-2 px-3">$v0</th>
+                <th class="py-2 px-3">Servis</th>
+                <th class="py-2 px-3">Argümanlar</th>
+                <th class="py-2 px-3">Sonuç</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-academic-border font-mono">
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">1</td><td class="py-2 px-3">print_int</td><td class="py-2 px-3">$a0 = int</td><td class="py-2 px-3">—</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">2</td><td class="py-2 px-3">print_float</td><td class="py-2 px-3">$f12 = float</td><td class="py-2 px-3">—</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">3</td><td class="py-2 px-3">print_double</td><td class="py-2 px-3">$f12 = double</td><td class="py-2 px-3">—</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">4</td><td class="py-2 px-3">print_string</td><td class="py-2 px-3">$a0 = string adresi</td><td class="py-2 px-3">—</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">5</td><td class="py-2 px-3">read_int</td><td class="py-2 px-3">—</td><td class="py-2 px-3">$v0 = int</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">6</td><td class="py-2 px-3">read_float</td><td class="py-2 px-3">—</td><td class="py-2 px-3">$f0 = float</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">7</td><td class="py-2 px-3">read_double</td><td class="py-2 px-3">—</td><td class="py-2 px-3">$f0 = double</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">8</td><td class="py-2 px-3">read_string</td><td class="py-2 px-3">$a0 = buffer, $a1 = max len</td><td class="py-2 px-3">—</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">9</td><td class="py-2 px-3">sbrk (alloc)</td><td class="py-2 px-3">$a0 = byte sayısı</td><td class="py-2 px-3">$v0 = adres</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">10</td><td class="py-2 px-3">exit</td><td class="py-2 px-3">—</td><td class="py-2 px-3">Program sonlanır</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">11</td><td class="py-2 px-3">print_char</td><td class="py-2 px-3">$a0 = char</td><td class="py-2 px-3">—</td></tr>
+              <tr><td class="py-2 px-3 font-bold text-academic-accent">12</td><td class="py-2 px-3">read_char</td><td class="py-2 px-3">—</td><td class="py-2 px-3">$v0 = char</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Branch vs Jump -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-2.5">
+          <h3 class="text-base font-bold">Branch (PC-Relative Addressing)</h3>
+          <p class="text-sm text-academic-muted">
+            <code class="font-mono">beq</code> ve <code class="font-mono">bne</code> gibi koşullu dallanmalar 16-bit signed offset kullanır ve <strong>PC + 4</strong>'e göre göreli adres hesaplar:
+          </p>
+          <div class="bg-academic-bg border border-academic-border rounded-xl p-3 font-mono text-xs sm:text-sm font-bold text-academic-accent text-center">
+            Target = (PC + 4) + (offset &lt;&lt; 2)
+          </div>
+        </div>
+        <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-2.5">
+          <h3 class="text-base font-bold">Jump (Pseudo-Direct Addressing)</h3>
+          <p class="text-sm text-academic-muted">
+            <code class="font-mono">j</code> ve <code class="font-mono">jal</code> buyrukları 26-bit hedef alanını 2 bit sola kaydırıp <code class="font-mono">(PC + 4)[31:28]</code> bitleriyle birleştirir:
+          </p>
+          <div class="bg-academic-bg border border-academic-border rounded-xl p-3 font-mono text-xs sm:text-sm font-bold text-academic-accent text-center">
+            Target = {(PC + 4)[31:28], Instruction[25:0], 00}
+          </div>
+        </div>
+      </div>
+
+      <!-- Procedure Calls & sbrk -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+          <h3 class="text-base font-bold">Procedure Calls &amp; Stack ($sp) — Lab 05</h3>
+          <p class="text-sm text-academic-muted">
+            İç içe (nested) fonksiyon çağrılarında <code class="font-mono">jal</code> yeni dönüş adresini <code class="font-mono">$ra</code>'ya yazdığı için önceki <code class="font-mono">$ra</code> ve kullanacağımız <code class="font-mono">$s</code> register'ları stack'te saklanmalıdır:
+          </p>
+          <div class="code-block p-3.5 text-xs leading-relaxed">
+my_func:
+    subu $sp, $sp, <span class="text-emerald-300">8</span>       <span class="text-gray-400"># Stack'te 2 word yer aç</span>
+    sw   $ra, <span class="text-emerald-300">0</span>($sp)       <span class="text-gray-400"># Dönüş adresini kaydet</span>
+    sw   $s0, <span class="text-emerald-300">4</span>($sp)       <span class="text-gray-400"># $s0'ı koru</span>
+
+    <span class="text-gray-400"># ... fonksiyon gövdesi / jal nested_func ...</span>
+
+    lw   $ra, <span class="text-emerald-300">0</span>($sp)       <span class="text-gray-400"># Geri yükle</span>
+    lw   $s0, <span class="text-emerald-300">4</span>($sp)
+    addu $sp, $sp, <span class="text-emerald-300">8</span>       <span class="text-gray-400"># Stack pointer'ı düzelt</span>
+    jr   $ra               <span class="text-gray-400"># Çağıran yere dön</span>
+          </div>
+        </div>
+        <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+          <h3 class="text-base font-bold">Dinamik Bellek (sbrk) &amp; Recursion — Lab 06</h3>
+          <p class="text-sm text-academic-muted">
+            Çalışma zamanında heap üzerinde yer ayırmak için syscall <strong>9 (<code class="font-mono">sbrk</code>)</strong> kullanılır. Örneğin 10 elemanlı <code class="font-mono">int</code> dizisi (40 byte) için:
+          </p>
+          <div class="code-block p-3.5 text-xs leading-relaxed">
+    li   $v0, <span class="text-emerald-300">9</span>            <span class="text-gray-400"># sbrk syscall kodu</span>
+    li   $a0, <span class="text-emerald-300">40</span>           <span class="text-gray-400"># 10 * 4 = 40 byte</span>
+    syscall                <span class="text-gray-400"># $v0 = ayrılan adres</span>
+    move $s0, $v0          <span class="text-gray-400"># Base address'i sakla</span>
+          </div>
+          <p class="text-xs text-academic-muted">
+            <strong>Recursion (Özyineleme):</strong> Mutlaka bir <em>base case</em> (durdurma koşulu) olmalıdır; her özyinelemeli adımda <code class="font-mono">$ra</code> ve parametreler <code class="font-mono">$sp</code> ile stack'e itilir.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEKME 4: VERILOG & SINGLE-CYCLE (LAB 07-08) ==================== -->
+    <section id="tab-verilog" class="tab-panel hidden space-y-6">
+      <!-- wire vs reg -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+          <h2 class="text-lg font-bold">Verilog: <code class="font-mono text-academic-accent">wire</code> vs <code class="font-mono text-academic-accent">reg</code></h2>
+          <p class="text-sm text-academic-muted">
+            <strong><code class="font-mono">wire</code>:</strong> Fiziksel bağlantıyı (kablo) temsil eder; değer tutmaz. <code class="font-mono">assign</code> veya modül çıkışları ile sürülür.
+          </p>
+          <p class="text-sm text-academic-muted">
+            <strong><code class="font-mono">reg</code>:</strong> <code class="font-mono">always</code> veya <code class="font-mono">initial</code> blokları içinde atanan değişkenleri temsil eder (sentetik olarak Flip-Flop veya kombinasyonel mantık olabilir).
+          </p>
+          <div class="code-block p-3.5 text-xs leading-relaxed">
+<span class="text-amber-300">reg</span> [<span class="text-emerald-300">7</span>:<span class="text-emerald-300">0</span>] addr;              <span class="text-gray-400">// 8-bit vektör</span>
+addr[<span class="text-emerald-300">3</span>] = <span class="text-emerald-300">1'b0</span>;              <span class="text-gray-400">// bit-select</span>
+<span class="text-amber-300">reg</span> [<span class="text-emerald-300">31</span>:<span class="text-emerald-300">0</span>] reg_name [<span class="text-emerald-300">127</span>:<span class="text-emerald-300">0</span>]; <span class="text-gray-400">// 128 adet 32-bit register</span>
+          </div>
+        </div>
+
+        <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-2.5">
+          <h3 class="text-base font-bold">Temel Verilog Operatörleri</h3>
+          <ul class="text-xs sm:text-sm space-y-1.5 font-mono">
+            <li><span class="text-academic-accent font-bold">Bitwise:</span> ~ &amp; | ^</li>
+            <li><span class="text-academic-accent font-bold">Logical:</span> ! &amp;&amp; ||</li>
+            <li><span class="text-academic-accent font-bold">Reduction:</span> &amp;a |a ^a (tek bite indirger)</li>
+            <li><span class="text-academic-accent font-bold">Arithmetic:</span> + - * / %</li>
+            <li><span class="text-academic-accent font-bold">Relational:</span> &lt; &gt; &lt;= &gt;=</li>
+            <li><span class="text-academic-accent font-bold">Equality:</span> == != (X/Z belirsiz) vs === !== (birebir)</li>
+            <li><span class="text-academic-accent font-bold">Shift:</span> &gt;&gt; &lt;&lt; (mantıksal) · &gt;&gt;&gt; &lt;&lt;&lt; (aritmetik)</li>
+            <li><span class="text-academic-accent font-bold">Concat/Rep:</span> {a, b} · {4{1'b0}}</li>
+            <li><span class="text-academic-accent font-bold">Conditional:</span> sel ? a : b</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Etkileşimli Single-Cycle MIPS 5 Temel Yapı Taşı -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-base font-bold mb-1">Single-Cycle MIPS: 5 Temel Yapı Taşı (Etkileşimli)</h3>
+        <p class="text-sm text-academic-muted mb-4">Herhangi bir bloğa tıklayarak görevi, giriş/çıkış sinyallerini ve ilgili Lab 08 Verilog dosyasını incele.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+          <div data-dp="pc" class="datapath-node selected rounded-xl border-2 border-academic-border p-3.5 text-center bg-academic-bg">
+            <div class="text-xs font-bold text-academic-accent">1</div>
+            <div class="font-bold text-sm mt-0.5">Program Counter (PC)</div>
+          </div>
+          <div data-dp="imem" class="datapath-node rounded-xl border-2 border-academic-border p-3.5 text-center bg-academic-bg">
+            <div class="text-xs font-bold text-academic-accent">2</div>
+            <div class="font-bold text-sm mt-0.5">Instruction Memory</div>
+          </div>
+          <div data-dp="regfile" class="datapath-node rounded-xl border-2 border-academic-border p-3.5 text-center bg-academic-bg">
+            <div class="text-xs font-bold text-academic-accent">3</div>
+            <div class="font-bold text-sm mt-0.5">Register File</div>
+          </div>
+          <div data-dp="alu" class="datapath-node rounded-xl border-2 border-academic-border p-3.5 text-center bg-academic-bg">
+            <div class="text-xs font-bold text-academic-accent">4</div>
+            <div class="font-bold text-sm mt-0.5">ALU (32-bit)</div>
+          </div>
+          <div data-dp="dmem" class="datapath-node rounded-xl border-2 border-academic-border p-3.5 text-center bg-academic-bg">
+            <div class="text-xs font-bold text-academic-accent">5</div>
+            <div class="font-bold text-sm mt-0.5">Data Memory</div>
+          </div>
+        </div>
+
+        <div id="dp-detail" class="rounded-xl border border-academic-border bg-academic-bg p-4 sm:p-5">
+          <!-- JS ile güncellenir -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEKME 5: LAB 09 beqi ALIŞTIRMASI ==================== -->
+    <section id="tab-beqi" class="tab-panel hidden space-y-6">
+      <!-- B-I-type Bit Format Görselleştirici -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <span class="inline-block text-[11px] font-bold uppercase text-academic-accent bg-academic-accentSoft px-2.5 py-0.5 rounded-full mb-2">
+          Lab 09 · excercise_for_lab_exam.pdf
+        </span>
+        <h2 class="text-lg font-bold mb-1">Yeni Buyruk Türü: <code class="font-mono text-academic-accent">beqi</code> (B-I-type)</h2>
+        <p class="text-sm text-academic-muted mb-4">
+          <em>Branch Equal Immediate</em> buyruğu, <code class="font-mono">rs</code> register'ındaki değeri doğrudan 8-bit işaretli (sign-extended) <strong>immediate</strong> ile karşılaştırır. Eşitlerse 8-bit <strong>address/offset</strong> alanını sign-extend edip 4 ile çarpar ve <code class="font-mono">PC + 4</code>'e ekler.
+        </p>
+
+        <!-- 32-bit renkli şerit -->
+        <div class="grid grid-cols-12 gap-1 text-center font-mono text-[11px] sm:text-xs font-bold text-white rounded-xl overflow-hidden">
+          <div class="col-span-2 bg-[#B8361A] p-3">
+            <div>opcode</div>
+            <div class="font-normal opacity-90">[31:26]</div>
+            <div class="mt-1 bg-black/20 rounded px-1 py-0.5">000110</div>
+          </div>
+          <div class="col-span-2 bg-[#2B5B84] p-3">
+            <div>rs</div>
+            <div class="font-normal opacity-90">[25:21]</div>
+            <div class="mt-1 bg-black/20 rounded px-1 py-0.5">5 bit</div>
+          </div>
+          <div class="col-span-2 bg-[#6B7280] p-3">
+            <div>rt</div>
+            <div class="font-normal opacity-90">[20:16]</div>
+            <div class="mt-1 bg-black/20 rounded px-1 py-0.5">yok say</div>
+          </div>
+          <div class="col-span-3 bg-[#2D7A5E] p-3">
+            <div>immediate</div>
+            <div class="font-normal opacity-90">[15:8]</div>
+            <div class="mt-1 bg-black/20 rounded px-1 py-0.5">8 bit (sign-ext)</div>
+          </div>
+          <div class="col-span-3 bg-[#8C5E1A] p-3">
+            <div>address / offset</div>
+            <div class="font-normal opacity-90">[7:0]</div>
+            <div class="mt-1 bg-black/20 rounded px-1 py-0.5">8 bit (*4 + PC+4)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etkileşimli Trace Simulator -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold">Adım Adım PC &amp; Register İzleyici (Trace Simulator)</h3>
+            <p class="text-sm text-academic-muted">Başlangıç değerleri: <code class="font-mono">$t0 = 3</code>, <code class="font-mono">$t3 = 3</code></p>
+          </div>
+          <div class="flex gap-2">
+            <button id="trace-reset-btn" class="px-3.5 py-2 rounded-lg border border-academic-border text-xs sm:text-sm font-semibold hover:border-academic-accent">
+              Sıfırla
+            </button>
+            <button id="trace-next-btn" class="px-4 py-2 rounded-lg bg-academic-accent hover:bg-academic-accentHover text-white text-xs sm:text-sm font-semibold shadow-sm">
+              Sonraki Adım →
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Kod Satırları -->
+          <div class="code-block p-4 text-xs sm:text-sm space-y-2">
+            <div id="code-line-0" class="px-3 py-1.5 rounded-md transition-colors">
+              <span class="text-gray-400 mr-2">PC=0:</span> <span class="text-amber-300">START:</span> add  $t0, $t0, $t3
+            </div>
+            <div id="code-line-4" class="px-3 py-1.5 rounded-md transition-colors">
+              <span class="text-gray-400 mr-2">PC=4:</span>        beqi $t0, <span class="text-emerald-300">6</span>, START
+            </div>
+            <div id="code-line-8" class="px-3 py-1.5 rounded-md transition-colors">
+              <span class="text-gray-400 mr-2">PC=8:</span> <span class="text-gray-400"># ... sonraki buyruk ...</span>
+            </div>
+          </div>
+
+          <!-- Durum Paneli -->
+          <div class="rounded-xl border border-academic-border bg-academic-bg p-4 flex flex-col justify-between gap-4">
+            <div class="grid grid-cols-3 gap-2 text-center font-mono">
+              <div class="bg-academic-card border border-academic-border rounded-lg p-2.5">
+                <div class="text-[11px] text-academic-muted">Adım</div>
+                <div id="trace-step-num" class="text-lg font-extrabold text-academic-ink">1 / 4</div>
+              </div>
+              <div class="bg-academic-card border border-academic-border rounded-lg p-2.5">
+                <div class="text-[11px] text-academic-muted">PC</div>
+                <div id="trace-pc" class="text-lg font-extrabold text-academic-accent">0</div>
+              </div>
+              <div class="bg-academic-card border border-academic-border rounded-lg p-2.5">
+                <div class="text-[11px] text-academic-muted">$t0</div>
+                <div id="trace-t0" class="text-lg font-extrabold text-academic-ink">6</div>
+              </div>
+            </div>
+            <p id="trace-desc" class="text-sm text-academic-ink leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEKME 6: HIZLI REFERANS & QUIZ ==================== -->
+    <section id="tab-cheatsheet" class="tab-panel hidden space-y-6">
+      <!-- Aranabilir MIPS Buyruk Referans Tablosu -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold">MIPS Buyruk &amp; Pseudo-Buyruk Referansı</h2>
+            <p class="text-sm text-academic-muted">Buyruk adı veya açıklamasına göre anlık filtrele.</p>
+          </div>
+          <input id="mips-search" type="text" placeholder="Örn: lw, branch, beq, sll..." class="w-full sm:w-64 rounded-lg border border-academic-border bg-academic-bg px-3.5 py-2 text-sm focus:outline-none focus:border-academic-accent" />
+        </div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto border border-academic-border rounded-xl">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead class="sticky top-0 bg-academic-bg border-b border-academic-border text-xs uppercase text-academic-muted">
+              <tr>
+                <th class="py-2.5 px-3">Buyruk</th>
+                <th class="py-2.5 px-3">Kategori</th>
+                <th class="py-2.5 px-3">Açıklama</th>
+              </tr>
+            </thead>
+            <tbody id="mips-ref-body" class="divide-y divide-academic-border">
+              <!-- JS ile doldurulacak -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Kendini Test Et (Quiz) -->
+      <div class="bg-academic-card border border-academic-border rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base font-bold">Kendini Test Et (4 Hızlı Soru)</h3>
+            <p class="text-sm text-academic-muted">C pointer, MIPS syscall, Branch vs Jump ve Lab 09 <code class="font-mono">beqi</code> konularını pekiştir.</p>
+          </div>
+          <div id="quiz-score" class="text-sm font-bold text-academic-accent bg-academic-accentSoft px-3 py-1 rounded-full">
+            Skor: 0 / 4
+          </div>
+        </div>
+        <div id="quiz-container" class="space-y-4">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-academic-border py-5 text-center text-xs text-academic-muted bg-academic-bg">
+    CENG 311 (Lab311) Bilgisayar Mimarisi · Tek Dosyalık Etkileşimli Çalışma Rehberi
+  </footer>
+
+  <script>
+    // ---------- 1. SEKME (TAB) NAVİGASYONU ----------
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + target).classList.remove('hidden');
+      });
+    });
+
+    // ---------- 2. PDF OKUMA LİSTESİ & LOCALSTORAGE ----------
+    const pdfList = [
+      { id: 'pdf1', name: 'excercise_for_lab_exam.pdf', lab: 'Lab 09', priority: 'Kritik', note: 'Yeni B-I-type beqi buyruğu alıştırması ve PC izleme.' },
+      { id: 'pdf2', name: 'MIPS_Green_Sheet.pdf', lab: 'Lab 03', priority: 'Kritik', note: 'Opcode/funct hex kodları, register kuralları ve formatlar.' },
+      { id: 'pdf3', name: 'MIPS_Instruction_Set.pdf', lab: 'Lab 03', priority: 'Kritik', note: 'Tüm MIPS buyrukları ve syscall tablosu referans kartı.' },
+      { id: 'pdf4', name: 'mips_lite_processor_lab8.pdf', lab: 'Lab 08', priority: 'Yüksek', note: 'Single-Cycle MIPS 5 temel yapı taşı ve şemaları.' },
+      { id: 'pdf5', name: 'mips_lite_processor_lab8_9.pdf', lab: 'Lab 08-09', priority: 'Yüksek', note: 'Tam işlemci entegrasyonu ve D Flip-Flop mantığı.' },
+      { id: 'pdf6', name: 'verilog_hdl_and_modelsim_introduction.pdf', lab: 'Lab 07', priority: 'Yüksek', note: 'wire/reg, vektörler, operatörler ve ModelSim.' },
+      { id: 'pdf7', name: 'Instructions 1.pdf', lab: 'Lab 03', priority: 'Orta', note: 'SPIM kullanımı ve bellek yerleşimi.' },
+      { id: 'pdf8', name: 'Instructions 2.pdf', lab: 'Lab 04', priority: 'Orta', note: 'Shift, branch, jump ve döngüler.' },
+      { id: 'pdf9', name: 'Instructions 3.pdf', lab: 'Lab 05', priority: 'Orta', note: 'jal/jr ve $sp ile nested procedure çağrıları.' },
+      { id: 'pdf10', name: 'Instructions 4.pdf', lab: 'Lab 06', priority: 'Orta', note: 'sbrk dinamik bellek ve recursion.' },
+      { id: 'pdf11', name: 'lab01-c.pdf', lab: 'Lab 01', priority: 'Orta', note: 'C veri tipleri, aralıklar ve lvalue/rvalue.' },
+      { id: 'pdf12', name: 'lab01-pointers.pdf', lab: 'Lab 01', priority: 'Orta', note: 'Pointer aritmetiği, Stack vs Heap, malloc/free.' },
+      { id: 'pdf13', name: 'Digital_Design_and_Computer_Architecture.pdf', lab: 'Lab 07', priority: 'Kaynak', note: 'Seçmeli okuma: Chapter 4 (HDL), 5 (Bloklar), 7 (MIPS).' }
+    ];
+
+    const STORAGE_KEY = 'ceng311_pdf_progress_v1';
+    let checkedPdfs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+    function renderPdfList() {
+      const container = document.getElementById('pdf-checklist');
+      container.innerHTML = '';
+      let doneCount = 0;
+
+      pdfList.forEach(item => {
+        const isChecked = !!checkedPdfs[item.id];
+        if (isChecked) doneCount++;
+
+        const badgeColor =
+          item.priority === 'Kritik' ? 'bg-red-100 text-red-800' :
+          item.priority === 'Yüksek' ? 'bg-amber-100 text-amber-800' :
+          item.priority === 'Orta' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700';
+
+        const row = document.createElement('label');
+        row.className = `flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${isChecked ? 'bg-academic-bg border-academic-border opacity-75' : 'bg-academic-card border-academic-border hover:border-academic-accent'}`;
+        row.innerHTML = `
+          <input type="checkbox" ${isChecked ? 'checked' : ''} data-pdf-id="${item.id}" class="mt-1 h-4 w-4 accent-[#B8361A] rounded cursor-pointer" />
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs sm:text-sm font-bold ${isChecked ? 'line-through text-academic-muted' : 'text-academic-ink'}">${item.name}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeColor}">${item.priority}</span>
+              <span class="text-[10px] font-semibold text-academic-muted">${item.lab}</span>
+            </div>
+            <p class="text-xs text-academic-muted mt-0.5">${item.note}</p>
+          </div>
+        `;
+        row.querySelector('input').addEventListener('change', (e) => {
+          checkedPdfs[item.id] = e.target.checked;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedPdfs));
+          renderPdfList();
+        });
+        container.appendChild(row);
+      });
+
+      const pct = Math.round((doneCount / pdfList.length) * 100);
+      document.getElementById('global-progress-text').textContent = `${doneCount} / ${pdfList.length}`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+    }
+
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      checkedPdfs = {};
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedPdfs));
+      renderPdfList();
+    });
+
+    renderPdfList();
+
+    // ---------- 3. POINTER ARİTMETİĞİ HESAPLAYICI ----------
+    const ptrTypeEl = document.getElementById('ptr-type');
+    const ptrBaseEl = document.getElementById('ptr-base');
+    const ptrOffsetEl = document.getElementById('ptr-offset');
+    const ptrResultEl = document.getElementById('ptr-result');
+    const ptrFormulaEl = document.getElementById('ptr-formula');
+
+    function updatePointerCalc() {
+      const size = parseInt(ptrTypeEl.value, 10) || 4;
+      const baseRaw = ptrBaseEl.value.trim();
+      const base = parseInt(baseRaw, 16);
+      const offset = parseInt(ptrOffsetEl.value, 10) || 0;
+
+      if (isNaN(base)) {
+        ptrResultEl.textContent = 'Geçersiz Hex';
+        ptrFormulaEl.textContent = 'Lütfen geçerli bir hexadecimal adres girin (örn: 0x1000).';
+        return;
+      }
+      const delta = offset * size;
+      const result = base + delta;
+      const fmtHex = (n) => '0x' + (n >>> 0).toString(16).toUpperCase();
+      ptrResultEl.textContent = fmtHex(result);
+      ptrFormulaEl.textContent = `Formül: ${fmtHex(base)} + (${offset} * ${size} byte) = ${fmtHex(base)} + ${delta} byte = ${fmtHex(result)}`;
+    }
+
+    [ptrTypeEl, ptrBaseEl, ptrOffsetEl].forEach(el => el.addEventListener('input', updatePointerCalc));
+    updatePointerCalc();
+
+    // ---------- 4. SINGLE-CYCLE MIPS ETKİLEŞİMLİ BLOKLAR ----------
+    const dpInfo = {
+      pc: {
+        title: 'Program Counter (PC)',
+        file: 'Lab 08 / processor.v',
+        desc: 'O an çalıştırılacak buyruğun bellek adresini tutan 32-bitlik register. Her clock darbesinde güncellenir (normalde PC + 4; branch/jump durumunda hedef adres).'
+      },
+      imem: {
+        title: 'Instruction Memory',
+        file: 'Lab 08 / processor.v · init*.dat',
+        desc: 'PC adresini giriş olarak alır ve karşılık gelen 32-bit MIPS makine kodu buyruğunu ([31:0]) çıkış olarak üretir. Tek çevrimde yalnızca okuma yapılır.'
+      },
+      regfile: {
+        title: 'Register File',
+        file: 'Lab 08 / register_32bit.v',
+        desc: '32 adet 32-bitlik register içerir. Aynı anda iki kaynak register (rs, rt) okunabilir ve RegWrite sinyali aktifse bir hedef register (rd veya rt) yazılabilir.'
+      },
+      alu: {
+        title: 'ALU (Arithmetic Logic Unit)',
+        file: 'Lab 07-08 / alu32.v',
+        desc: 'Toplama, çıkarma, AND, OR, SLT gibi aritmetik/mantıksal işlemleri yapar ve branch kararlarında kullanılan Zero bayrağını üretir.'
+      },
+      dmem: {
+        title: 'Data Memory',
+        file: 'Lab 08 / memory_write.v',
+        desc: 'lw (MemRead) ve sw (MemWrite) buyrukları sırasında bellekten veri okuma ve belleğe veri yazma işlemlerini gerçekleştirir.'
+      }
+    };
+
+    const dpNodes = document.querySelectorAll('.datapath-node');
+    const dpDetail = document.getElementById('dp-detail');
+
+    function showDpDetail(key) {
+      const info = dpInfo[key];
+      dpDetail.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <h4 class="font-bold text-base text-academic-ink">${info.title}</h4>
+          <span class="font-mono text-xs font-semibold text-academic-accent bg-academic-accentSoft px-2.5 py-0.5 rounded-full">${info.file}</span>
+        </div>
+        <p class="text-sm text-academic-muted leading-relaxed">${info.desc}</p>
+      `;
+    }
+
+    dpNodes.forEach(node => {
+      node.addEventListener('click', () => {
+        dpNodes.forEach(n => n.classList.remove('selected'));
+        node.classList.add('selected');
+        showDpDetail(node.getAttribute('data-dp'));
+      });
+    });
+    showDpDetail('pc');
+
+    // ---------- 5. LAB 09 beqi TRACE SIMULATOR ----------
+    const traceSteps = [
+      {
+        step: '1 / 4',
+        pc: 0,
+        t0: 6,
+        lineId: 'code-line-0',
+        desc: 'PC = 0: "add $t0, $t0, $t3" çalışır. Başlangıçta $t0 = 3 ve $t3 = 3 olduğu için $t0 değeri 6 olarak güncellenir. Bir sonraki buyruk PC = 4.'
+      },
+      {
+        step: '2 / 4',
+        pc: 4,
+        t0: 6,
+        lineId: 'code-line-4',
+        desc: 'PC = 4: "beqi $t0, 6, START" çalışır. $t0 (6) == immediate (6) olduğundan branch ALINIR! Offset sign-extend edilip 4 ile çarpılır ve PC = 0\'a dallanılır.'
+      },
+      {
+        step: '3 / 4',
+        pc: 0,
+        t0: 9,
+        lineId: 'code-line-0',
+        desc: 'PC = 0: "add $t0, $t0, $t3" tekrar çalışır. $t0 değeri 6 + 3 = 9 olarak güncellenir. Ardından PC = 4\'e geçilir.'
+      },
+      {
+        step: '4 / 4',
+        pc: 8,
+        t0: 9,
+        lineId: 'code-line-8',
+        desc: 'PC = 4 -> PC = 8: "beqi $t0, 6, START" tekrar değerlendirilir. $t0 (9) != immediate (6) olduğundan branch ALINMAZ ve program PC = 8\'den devam eder.'
+      }
+    ];
+
+    let currentTraceIdx = 0;
+
+    function renderTrace() {
+      const s = traceSteps[currentTraceIdx];
+      document.getElementById('trace-step-num').textContent = s.step;
+      document.getElementById('trace-pc').textContent = s.pc;
+      document.getElementById('trace-t0').textContent = s.t0;
+      document.getElementById('trace-desc').textContent = s.desc;
+
+      ['code-line-0', 'code-line-4', 'code-line-8'].forEach(id => {
+        const el = document.getElementById(id);
+        if (id === s.lineId) {
+          el.classList.add('bg-[#B8361A]/30', 'ring-1', 'ring-[#B8361A]');
+        } else {
+          el.classList.remove('bg-[#B8361A]/30', 'ring-1', 'ring-[#B8361A]');
+        }
+      });
+    }
+
+    document.getElementById('trace-next-btn').addEventListener('click', () => {
+      currentTraceIdx = (currentTraceIdx + 1) % traceSteps.length;
+      renderTrace();
+    });
+
+    document.getElementById('trace-reset-btn').addEventListener('click', () => {
+      currentTraceIdx = 0;
+      renderTrace();
+    });
+
+    renderTrace();
+
+    // ---------- 6. ARANABİLİR MIPS REFERANS TABLOSU ----------
+    const mipsRef = [
+      { cmd: 'add', cat: 'Aritmetik (R)', desc: 'İşaretli toplama: rd = rs + rt' },
+      { cmd: 'sub', cat: 'Aritmetik (R)', desc: 'İşaretli çıkarma: rd = rs - rt' },
+      { cmd: 'addi', cat: 'Aritmetik (I)', desc: 'Immediate ile işaretli toplama: rt = rs + imm' },
+      { cmd: 'addu / subu', cat: 'Aritmetik (R)', desc: 'İşaretsiz toplama / çıkarma (overflow exception üretmez)' },
+      { cmd: 'addiu', cat: 'Aritmetik (I)', desc: 'Immediate ile işaretsiz toplama' },
+      { cmd: 'mul / mult / div', cat: 'Çarpma/Bölme', desc: 'Çarpma ve bölme işlemleri (HI/LO register kullanır)' },
+      { cmd: 'and / or / nor', cat: 'Mantıksal (R)', desc: 'Bitwise AND, OR, NOR işlemleri' },
+      { cmd: 'andi / ori', cat: 'Mantıksal (I)', desc: 'Immediate ile bitwise AND, OR' },
+      { cmd: 'sll / srl', cat: 'Shift (R)', desc: 'Mantıksal sola / sağa bit kaydırma' },
+      { cmd: 'slt / slti', cat: 'Karşılaştırma', desc: 'Küçüktür ise 1, değilse 0 yazar (Set on Less Than)' },
+      { cmd: 'lw / sw', cat: 'Bellek (I)', desc: 'Bellekten word okuma / belleğe word yazma' },
+      { cmd: 'lui', cat: 'Bellek (I)', desc: '16-bit immediate değerini üst 16 bite yükler' },
+      { cmd: 'la / li / move', cat: 'Pseudo', desc: 'Adres yükleme, sabit yükleme, register kopyalama' },
+      { cmd: 'beq / bne', cat: 'Branch (I)', desc: 'Eşitse / eşit değilse dallan (PC-relative)' },
+      { cmd: 'bgt / bge / blt / ble', cat: 'Branch (Pseudo)', desc: 'Büyük, büyük-eşit, küçük, küçük-eşit koşullu dallanma' },
+      { cmd: 'j', cat: 'Jump (J)', desc: 'Koşulsuz atlama (pseudo-direct addressing)' },
+      { cmd: 'jr', cat: 'Jump (R)', desc: 'Register içindeki adrese atlama (genelde jr $ra)' },
+      { cmd: 'jal', cat: 'Jump (J)', desc: 'Fonksiyon çağrısı: $ra = PC + 4 ve hedefe atla' }
+    ];
+
+    function renderMipsRef(filter = '') {
+      const q = filter.toLowerCase().trim();
+      const tbody = document.getElementById('mips-ref-body');
+      tbody.innerHTML = '';
+      mipsRef
+        .filter(r => r.cmd.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q))
+        .forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-mono font-bold text-academic-accent whitespace-nowrap">${r.cmd}</td>
+            <td class="py-2 px-3 text-xs font-semibold text-academic-muted whitespace-nowrap">${r.cat}</td>
+            <td class="py-2 px-3 text-academic-ink">${r.desc}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    document.getElementById('mips-search').addEventListener('input', (e) => renderMipsRef(e.target.value));
+    renderMipsRef();
+
+    // ---------- 7. KENDİNİ TEST ET (QUIZ) ----------
+    const quizData = [
+      {
+        q: '1. C dilinde int *p = 0x2000; iken (sizeof(int) = 4), p + 3 ifadesinin değeri nedir?',
+        options: ['0x2003', '0x200C', '0x2012', '0x2006'],
+        answer: 1
+      },
+      {
+        q: '2. MIPS Assembly\'de dinamik bellek ayırmak (sbrk) için $v0 register\'ına hangi syscall kodu yüklenir?',
+        options: ['4', '5', '9', '10'],
+        answer: 2
+      },
+      {
+        q: '3. MIPS Branch buyrukları (beq, bne) hangi adresleme yöntemini kullanır?',
+        options: ['Pseudo-direct addressing', 'PC-relative addressing', 'Register indirect', 'Immediate only'],
+        answer: 1
+      },
+      {
+        q: '4. Lab 09\'daki yeni B-I-type beqi buyruğunun 6-bit opcode değeri nedir?',
+        options: ['000100 (4)', '000101 (5)', '000110 (6)', '001000 (8)'],
+        answer: 2
+      }
+    ];
+
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+      let score = 0;
+
+      quizData.forEach((item, idx) => {
+        if (quizAnswers[idx] === item.answer) score++;
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-academic-border bg-academic-bg space-y-2.5';
+        card.innerHTML = `<div class="text-sm font-semibold text-academic-ink">${item.q}</div>`;
+
+        const optGrid = document.createElement('div');
+        optGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+
+        item.options.forEach((opt, oIdx) => {
+          const btn = document.createElement('button');
+          const picked = quizAnswers[idx];
+          let cls = 'text-left text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg border transition-colors ';
+          if (picked === undefined) {
+            cls += 'bg-academic-card border-academic-border hover:border-academic-accent';
+          } else if (oIdx === item.answer) {
+            cls += 'bg-emerald-50 border-emerald-600 text-emerald-800 font-bold';
+          } else if (oIdx === picked) {
+            cls += 'bg-red-50 border-red-600 text-red-800';
+          } else {
+            cls += 'bg-academic-card border-academic-border opacity-60';
+          }
+          btn.className = cls;
+          btn.textContent = opt;
+          btn.addEventListener('click', () => {
+            quizAnswers[idx] = oIdx;
+            renderQuiz();
+          });
+          optGrid.appendChild(btn);
+        });
+
+        card.appendChild(optGrid);
+        container.appendChild(card);
+      });
+
+      document.getElementById('quiz-score').textContent = `Skor: ${score} / ${quizData.length}`;
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>

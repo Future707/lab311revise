@@ -1,0 +1,13 @@
+Set-Location "$HOME\Downloads\lab311revise"
+
+# Panodaki HTML kodunu UTF-8 (BOM'suz) olarak index.html ve 404.html'e yaz
+$html = Get-Clipboard -Raw
+[System.IO.File]::WriteAllText((Join-Path (Get-Location) "index.html"), $html, (New-Object System.Text.UTF8Encoding($false)))
+Copy-Item ".\index.html" ".\404.html" -Force
+
+# Git durumunu kontrol et ve gönder
+git status
+git add .
+git commit -m "feat: add CENG 311 Lab311 study site"
+git remote add origin https://github.com/Future707/lab311revise.git 2>$null
+git push -u origin main
